@@ -1,0 +1,2617 @@
+:root {
+  --bg-sand: #F8F6F1;
+  --bg-card: #FFFFFF;
+  --bg-tint: #EFECE4;
+  --forest: #1D3B2F;
+  --forest-light: #2B5242;
+  --copper: #C85A28;
+  --copper-hover: #A9481C;
+  --text-dark: #1A2420;
+  --text-muted: #4E5D56;
+  --border: #DDD7C9;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-family: var(--sans); background: var(--bg-sand); color: var(--text-dark); }
+body { line-height: 1.6; overflow-x: hidden; padding-top: 74px; }
+img { max-width: 100%; display: block; }
+.container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* FAST TOPPMENY SOM ALLTID FÖLJER MED */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(248, 246, 241, 0.96); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 18px rgba(29, 59, 47, 0.05);
+}
+.header-inner {
+  max-width: 1180px; margin: 0 auto; padding: 0.85rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.brand { text-decoration: none; color: var(--forest); display: flex; flex-direction: column; }
+.brand-title { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+.brand-sub { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+
+.nav-links { display: flex; align-items: center; gap: 1.4rem; list-style: none; }
+.nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 0.94rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--copper); }
+.admin-pill {
+  padding: 0.4rem 0.9rem; border: 1.5px solid var(--forest); border-radius: 99px;
+  color: var(--forest) !important; font-size: 0.88rem !important;
+}
+
+.btn-primary {
+  background: var(--copper); color: #FFFFFF; border: none; border-radius: 99px;
+  padding: 0.75rem 1.45rem; font-family: var(--sans); font-weight: 700; font-size: 0.94rem;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--copper-hover); transform: translateY(-1px); }
+.btn-secondary {
+  background: var(--forest); color: #FFFFFF; border: none; border-radius: 99px;
+  padding: 0.72rem 1.35rem; font-family: var(--sans); font-weight: 700; font-size: 0.92rem;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+}
+.btn-outline {
+  background: transparent; color: var(--forest); border: 2px solid var(--forest);
+  border-radius: 99px; padding: 0.65rem 1.35rem; font-weight: 700; font-size: 0.92rem;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-outline:hover { background: var(--forest); color: #FFFFFF; }
+.hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; }
+.hamburger span { width: 26px; height: 3px; background: var(--forest); border-radius: 3px; }
+
+/* HERO */
+.hero { position: relative; min-height: 76vh; display: flex; align-items: center; color: #FFFFFF; overflow: hidden; }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(90deg, rgba(20, 38, 30, 0.88) 0%, rgba(20, 38, 30, 0.6) 55%, rgba(20, 38, 30, 0.32) 100%);
+}
+.hero-content { position: relative; z-index: 2; max-width: 650px; padding: 4rem 0; }
+.hero-badge {
+  display: inline-block; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.32);
+  padding: 0.35rem 0.9rem; border-radius: 99px; font-size: 0.84rem; font-weight: 600; margin-bottom: 1.1rem;
+}
+.hero h1 { font-family: var(--serif); font-size: clamp(2.3rem, 5vw, 3.6rem); line-height: 1.12; margin-bottom: 1rem; }
+.hero p { font-size: 1.1rem; margin-bottom: 1.85rem; color: rgba(255, 255, 255, 0.94); }
+
+/* SEKTIONER */
+.section { padding: 4.5rem 0; }
+.section-alt { background: var(--bg-tint); }
+.section-eyebrow { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; font-weight: 700; color: var(--copper); margin-bottom: 0.4rem; display: block; }
+.section-title { font-family: var(--serif); font-size: clamp(1.85rem, 3.5vw, 2.55rem); color: var(--forest); line-height: 1.2; margin-bottom: 0.75rem; }
+.section-lead { color: var(--text-muted); max-width: 1150px; font-size: 1.04rem; margin-bottom: 2.25rem; }
+/* KARTA, KORT & KNAPPAR */
+.map-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 2rem; align-items: start; }
+.illustrated-map-wrap { background: #E6EBD9; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; box-shadow: 0 10px 28px rgba(29, 59, 47, 0.08); }
+.map-hotspot { cursor: pointer; transition: transform 0.25s ease; transform-box: fill-box; transform-origin: center; }
+.map-hotspot:hover, .map-hotspot.active { transform: translateY(-6px) scale(1.06); }
+.map-spot-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.spot-pill {
+  background: var(--bg-card); border: 1.5px solid var(--border); color: var(--forest);
+  padding: 0.45rem 0.95rem; border-radius: 99px; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.spot-pill.active, .spot-pill:hover { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+
+.spot-detail-card, .card, .corp-box {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: 0 8px 24px rgba(29, 59, 47, 0.06); transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(29, 59, 47, 0.11); }
+.spot-detail-card img, .card-img { width: 100%; height: 210px; object-fit: cover; }
+.spot-detail-body, .card-body { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; }
+.spot-detail-body h3, .card-body h3 { font-family: var(--serif); font-size: 1.32rem; color: var(--forest); margin-bottom: 0.4rem; }
+.spot-meta-tag { display: inline-block; background: var(--bg-tint); color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 6px; margin: 0.75rem 0 1.25rem; }
+
+.cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.cards-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+.card { display: flex; flex-direction: column; }
+.card-price { font-weight: 700; color: var(--copper); font-size: 1.02rem; margin: 0.75rem 0 1.15rem; }
+.card-footer { margin-top: auto; display: flex; gap: 0.65rem; flex-wrap: wrap; }
+.corp-box { padding: 2rem; margin-top: 2rem; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0.65rem 0 1.35rem; }
+.chip-btn { background: var(--bg-sand); border: 1.5px solid var(--border); color: var(--text-dark); padding: 0.45rem 0.95rem; border-radius: 99px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.chip-btn.selected { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+
+/* MODALER & FORMULÄR */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(18, 32, 26, 0.65); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+.modal-panel { background: var(--bg-card); border-radius: 16px; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 2rem; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border); }
+.modal-header h2 { font-family: var(--serif); color: var(--forest); font-size: 1.55rem; }
+.close-btn { background: var(--bg-tint); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; font-weight: 700; }
+.sauna-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1.25rem; }
+.mode-card { border: 2px solid var(--border); border-radius: 12px; padding: 1rem; cursor: pointer; background: var(--bg-sand); }
+.mode-card.active { border-color: var(--copper); background: #FFF6F1; }
+.form-row { margin-bottom: 1rem; }
+.form-row label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.35rem; color: var(--forest); }
+.form-row input, .form-row select, .form-row textarea { width: 100%; padding: 0.78rem 0.95rem; border: 1.5px solid var(--border); border-radius: 8px; font-family: var(--sans); font-size: 0.95rem; background: #FFFFFF; }
+.slot-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.slot-pill { padding: 0.55rem 0.95rem; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; font-weight: 700; cursor: pointer; }
+.slot-pill.active { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+.summary-box { background: var(--bg-sand); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0 1.25rem; }
+
+/* ADMIN */
+.admin-wrap { min-height: 100vh; background: var(--bg-sand); margin-top: -74px; }
+.admin-topbar { background: var(--forest); color: #FFFFFF; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.admin-table-wrap { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; box-shadow: 0 8px 24px rgba(29, 59, 47, 0.06); }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-table th, .admin-table td { padding: 0.95rem 1.15rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+.admin-table th { background: var(--bg-tint); color: var(--forest); }
+.badge-pill { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; background: #E2EFE8; color: var(--forest); white-space: nowrap; }
+.status-badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+.status-badge.confirmed { background: #DCFCE7; color: #166534; }
+.status-badge.pending { background: #FEF3C7; color: #92400E; }
+
+.site-footer { background: var(--forest); color: rgba(255, 255, 255, 0.9); padding: 3.5rem 0 2.5rem; }
+.footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem; }
+.footer-grid h4 { font-family: var(--serif); color: #FFFFFF; font-size: 1.2rem; margin-bottom: 0.65rem; }
+
+@media (max-width: 900px) {
+  .map-grid, .cards-3, .cards-2, .footer-grid, .sauna-mode-grid { grid-template-columns: 1fr; }
+  .hamburger { display: flex; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-sand); flex-direction: column; align-items: flex-start; padding: 1.25rem 1.5rem 1.75rem; border-bottom: 1px solid var(--border); }
+  .nav-links.open { display: flex; }
+  .admin-table-wrap { background: transparent; border: none; box-shadow: none; }
+  .admin-table, .admin-table thead, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
+  .admin-table thead { display: none; }
+  .admin-table tr { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; margin-bottom: 0.9rem; }
+  .admin-table td { padding: 0.3rem 0; border: none; word-break: break-word; }
+  .admin-table td::before { content: attr(data-label); display: inline-block; font-weight: 700; color: var(--forest); min-width: 95px; margin-right: 0.5rem; }
+  .admin-table td:last-child::before { display: none; }
+  .modal-panel form > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+}
+/* =========================================================
+   DROPDOWN I TOPPMENYN ("Boka hela Loimos ▾") & BASTU-BANNER
+   ========================================================= */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-btn {
+  background: none;
+  border: none;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0;
+}
+
+.nav-dropdown-btn:hover {
+  color: var(--copper);
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  min-width: 195px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(29, 59, 47, 0.14);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 250;
+}
+
+.nav-dropdown-menu button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.93rem;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.nav-dropdown-menu button:hover {
+  background: var(--bg-sand);
+  color: var(--copper);
+}
+
+.sauna-banner {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(29, 59, 47, 0.06);
+}
+
+.sauna-banner img {
+  width: 100%;
+  height: 100%;
+  min-height: 290px;
+  object-fit: cover;
+}
+
+.sauna-banner-body {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .sauna-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-dropdown {
+    width: 100%;
+  }
+
+  .nav-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    border: none;
+    background: var(--bg-tint);
+    margin-top: 0.35rem;
+    width: 100%;
+  }
+}
+/* =========================================================
+   RAK & LUFTIG DROPDOWN + SMALT CENTRERAT BASTUKORT
+   ========================================================= */
+.nav-dropdown {
+  position: relative !important;
+}
+
+.nav-dropdown-btn {
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0.4rem 0 !important;
+  gap: 0.4rem !important;
+}
+
+.nav-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 0.75rem) !important;
+  left: 0 !important;
+  min-width: 220px !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 14px 32px rgba(29, 59, 47, 0.14) !important;
+  padding: 0.65rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.4rem !important;
+}
+
+.nav-dropdown-menu a {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+  padding: 0.65rem 0.95rem !important;
+  border-radius: 8px !important;
+  font-size: 0.94rem !important;
+  font-weight: 600 !important;
+  color: var(--text-dark) !important;
+  text-decoration: none !important;
+}
+
+.nav-dropdown-menu a:hover {
+  background: var(--bg-sand) !important;
+  color: var(--copper) !important;
+}
+/* VÄNSTERSTÄLL HERO-TEXTEN SÅ DEN LINJERAR MED LOGGAN */
+.hero .container.hero-content {
+  width: 100% !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 4rem 1.5rem !important;
+}
+
+.hero .container.hero-content h1,
+.hero .container.hero-content p {
+  max-width: 620px !important;
+}
+/* SKRÄDDARSYDD LOGOTYP-IKON */
+.brand {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+}
+
+/*
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1D3B2F 0%, #12261E 100%);
+  border: 1.5px solid #C85A28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(29, 59, 47, 0.22);
+  transition: transform 0.25s ease;
+}
+*/
+
+.brand-mark {
+  background: linear-gradient(145deg, #0F2D3C 0%, #195C56 100%) !important;
+  border: 1.5px solid #2EB89B !important;
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-3deg) scale(1.04);
+}
+/* DELAT INLOGGNINGSKORT PÅ /ADMIN */
+.admin-login-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 880px;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(29, 59, 47, 0.12);
+}
+
+.admin-login-visual {
+  position: relative;
+  min-height: 460px;
+}
+
+.admin-login-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-login-visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 38, 30, 0.15) 0%, rgba(20, 38, 30, 0.78) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+  color: #FFFFFF;
+}
+
+.admin-login-form-side {
+  padding: 2.5rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .admin-login-card {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-login-visual {
+    min-height: 210px;
+  }
+
+  .admin-login-form-side {
+    padding: 1.75rem 1.35rem;
+  }
+}
+/* MOBIL-JUSTERING FÖR ADMIN-BILDEN & TEXTEN */
+@media (max-width: 768px) {
+  .admin-login-visual {
+    min-height: 275px !important;
+  }
+
+  .admin-login-visual-overlay {
+    justify-content: center !important;
+    padding: 1.5rem 1.35rem !important;
+    background: linear-gradient(180deg, rgba(20, 38, 30, 0.35) 0%, rgba(20, 38, 30, 0.85) 100%) !important;
+  }
+}
+/* FLYTTANDE AI-CHATTBUBBLA ("LOIMOS-GUIDEN") */
+.chat-widget-wrap {
+  position: fixed;
+  bottom: 1.35rem;
+  right: 1.35rem;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.chat-fab {
+  background: var(--forest);
+  color: #FFFFFF;
+  border: 2px solid var(--copper);
+  border-radius: 99px;
+  padding: 0.78rem 1.25rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.94rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  box-shadow: 0 10px 28px rgba(29, 59, 47, 0.28);
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.chat-fab:hover {
+  background: var(--forest-light);
+  transform: translateY(-2px);
+}
+
+.chat-window {
+  width: 350px;
+  max-width: calc(100vw - 2rem);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(29, 59, 47, 0.24);
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-head {
+  background: var(--forest);
+  color: #FFFFFF;
+  padding: 0.95rem 1.15rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-messages {
+  padding: 1rem;
+  max-height: 310px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: var(--bg-sand);
+}
+
+.chat-bubble {
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  max-width: 86%;
+}
+
+.chat-bubble.bot {
+  background: #FFFFFF;
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-bubble.user {
+  background: var(--forest);
+  color: #FFFFFF;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-quick-row {
+  padding: 0.6rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border);
+}
+
+.chat-quick-btn {
+  background: var(--bg-tint);
+  border: 1px solid var(--border);
+  color: var(--forest);
+  padding: 0.32rem 0.68rem;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chat-quick-btn:hover {
+  background: var(--forest);
+  color: #FFFFFF;
+}
+
+.chat-input-row {
+  display: flex;
+  padding: 0.65rem;
+  gap: 0.45rem;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input-row input {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+/* ANIMERADE "SKRIVER..."-PRICKAR I CHATTEN */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.78rem 1rem;
+}
+
+.typing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--forest);
+  opacity: 0.4;
+  animation: chatBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes chatBounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* 4-SPALTIG RECENSIONSBANDEROLL (CAROUSEL) */
+.reviews-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.15rem;
+}
+
+.review-mini-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 20px rgba(29, 59, 47, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.review-mini-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(29, 59, 47, 0.1);
+}
+
+@media (max-width: 1024px) {
+  .reviews-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .reviews-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MJUK GLID-ANIMATION FÖR RECENSIONERNA */
+.reviews-track-viewport {
+  overflow: hidden;
+  padding: 0.25rem 0;
+}
+
+.reviews-slide-in {
+  animation: reviewsGlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes reviewsGlide {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  margin-bottom: 0.65rem;
+}
+
+/* DISKRETA, ICKE-STÖRANDE SNÖFLINGOR I VINTERMÖRKRET */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 150;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -24px;
+  color: #7FAAC0;
+  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.85));
+  animation: snowFall linear infinite;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translateY(-20px) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(50vh) translateX(20px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-14px) rotate(360deg);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer {
+    display: none;
+  }
+}
+
+.brand-mark {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* DEDIKERAD BOKNINGSSIDA (/boka) & KALENDER */
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.booking-summary-sticky {
+  position: sticky;
+  top: 96px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  box-shadow: 0 10px 28px rgba(29, 59, 47, 0.08);
+}
+
+.cal-box {
+  background: var(--bg-sand);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem;
+  margin-bottom: 1.15rem;
+}
+
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.cal-weekday {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-bottom: 0.25rem;
+}
+
+.cal-day {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.2rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.cal-day:hover:not(:disabled) {
+  border-color: var(--forest);
+}
+
+.cal-day.active {
+  background: var(--forest);
+  color: #FFFFFF;
+  border-color: var(--forest);
+}
+
+.cal-day:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: var(--bg-tint);
+}
+
+.spots-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 99px;
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.spots-badge.low {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+@media (max-width: 900px) {
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-summary-sticky {
+    position: static;
+  }
+}
+
+/* =========================================================
+   STEG-INDIKATOR, STATUSPRICKAR & PLUS/MINUS-RÄKNARE (/boka)
+   ========================================================= */
+.stepper-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  position: relative;
+}
+
+.stepper-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  margin-top: 23px;
+  transition: background-color 0.25s;
+}
+
+.stepper-line.done {
+  background: var(--forest);
+}
+
+.stepper-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 96px;
+  text-align: center;
+}
+
+.stepper-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: #FFFFFF;
+  color: var(--text-dark);
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s;
+}
+
+.stepper-step.active .stepper-circle,
+.stepper-step.done .stepper-circle {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+
+.stepper-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stepper-step.active .stepper-label,
+.stepper-step.done .stepper-label {
+  color: var(--forest);
+}
+
+.cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 2px;
+}
+
+.cal-dot.green { background: #16A34A; }
+.cal-dot.yellow { background: #EAB308; }
+.cal-dot.red { background: #DC2626; }
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.95rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.counter-box {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.counter-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: var(--bg-sand);
+  color: var(--forest);
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.counter-btn:hover:not(:disabled) {
+  background: var(--forest);
+  color: #FFFFFF;
+}
+
+.counter-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.counter-val {
+  min-width: 54px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--text-dark);
+}
+
+.booking-form-card {
+  padding: 1.85rem;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .booking-form-card {
+    padding: 1.25rem 1rem;
+  }
+
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .stepper-step {
+    width: 78px;
+  }
+
+  .stepper-circle {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .stepper-label {
+    font-size: 0.76rem;
+  }
+
+  .stepper-line {
+    margin-top: 19px;
+  }
+
+  .cal-day {
+    padding: 0.35rem 0.1rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* 4-STEGS INDIKATOR & BETALNINGSKNAPPAR */
+.stepper-wrap-4 {
+  max-width: 640px !important;
+}
+
+@media (max-width: 640px) {
+  .stepper-wrap-4 .stepper-step {
+    width: 64px !important;
+  }
+
+  .stepper-wrap-4 .stepper-circle {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 0.9rem !important;
+  }
+
+  .stepper-wrap-4 .stepper-label {
+    font-size: 0.68rem !important;
+  }
+
+  .stepper-wrap-4 .stepper-line {
+    margin-top: 16px !important;
+  }
+}
+
+/* VIT TEXT PÅ "BOKA"-KNAPPEN I TOPPMENYN */
+.nav-links a.btn-primary,
+.nav-links .btn-primary {
+  color: #FFFFFF !important;
+}
+
+/* TYDLIG KNAPP-GRID FÖR BETALNINGSALTERNATIV */
+.payment-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.payment-choice-btn {
+  padding: 0.85rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  color: var(--text-dark);
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(29, 59, 47, 0.04);
+}
+
+.payment-choice-btn:hover {
+  border-color: var(--forest);
+  background: var(--bg-sand);
+}
+
+.payment-choice-btn.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(29, 59, 47, 0.18);
+}
+
+@media (max-width: 640px) {
+  .payment-btn-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   TEMA: HAV, NORRLANDSNATUR & NORRSKENSKÄNSLA
+   ========================================================= */
+:root {
+  --forest: #0F2D3C;          /* Djup midnatts- & havsblå */
+  --forest-light: #1A5C58;    /* Norrskenssmaragd */
+  --aurora: #2EB89B;          /* Norrskensglöd */
+  --copper: #C85A28;          /* Varm vedeld & hjortron */
+  --copper-hover: #A8461B;
+  --bg-sand: #F3F7F6;         /* Frostig skärgårdsdimma */
+  --bg-tint: #E4EFEF;         /* Ljus havston */
+  --bg-card: #FFFFFF;
+  --text-dark: #10232C;
+  --text-muted: #455D66;
+  --border: #CBE0DF;
+}
+
+/* Mjukt norrskensskimmer över Hero-bilden */
+.hero-overlay {
+  background: linear-gradient(
+    125deg,
+    rgba(11, 29, 42, 0.86) 0%,
+    rgba(18, 68, 66, 0.72) 55%,
+    rgba(36, 138, 118, 0.45) 100%
+  ) !important;
+}
+
+.hero-badge {
+  background: rgba(46, 184, 155, 0.22) !important;
+  border: 1px solid rgba(137, 224, 204, 0.55) !important;
+  color: #E6FFF9 !important;
+}
+
+/* Havs- & norrskenston i sidfoten */
+.site-footer {
+  background: linear-gradient(160deg, #0C212E 0%, #123E42 60%, #195954 100%) !important;
+  border-top: 3px solid var(--aurora);
+}
+
+/* Subtil havs- och naturton på varannan sektion */
+.section-alt {
+  background-color: var(--bg-tint) !important;
+  background-image: radial-gradient(circle at 90% 10%, rgba(46, 184, 155, 0.08), transparent 45%),
+                    radial-gradient(circle at 10% 90%, rgba(15, 45, 60, 0.06), transparent 45%) !important;
+}
+
+/* Snygg norrskensglöd vid hovring på kort */
+.card:hover,
+.review-mini-card:hover {
+  border-color: rgba(46, 184, 155, 0.55) !important;
+}
+
+/* =========================================================
+   TEMA: HAV, NORRLANDSNATUR & TYDLIG NORRSKENSKÄNSLA
+   ========================================================= */
+:root {
+  --forest: #0B2538;          /* Djup midnatts- & havsblå */
+  --forest-light: #134E4B;    /* Norrskenssmaragd */
+  --aurora: #10B981;          /* Klar norrskensgrön */
+  --aurora-glow: #38BDF8;     /* Arktiskt havsblått skimmer */
+  --copper: #0F766E;          /* Djup skärgårds- & norrskensturkos på knappar */
+  --copper-hover: #0B5550;
+  --bg-sand: #F0F6F7;         /* Sval havsdimma */
+  --bg-tint: #DFECEE;         /* Tydlig norrländsk havston */
+  --bg-card: #FFFFFF;
+  --text-dark: #0C1F2D;
+  --text-muted: #3E5866;
+  --border: #BDD6DA;
+}
+
+/* Återställ kvadratisk 44x44 logga med runda hörn */
+.brand-mark {
+  position: relative !important;
+  overflow: visible !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg, #0B2538 0%, #115E59 100%) !important;
+  border: 1.5px solid #34D399 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 4px 14px rgba(11, 37, 56, 0.25) !important;
+}
+
+/* =========================================================
+   MJUKT FÄRGSKIFTANDE NORRSKEN (GRÖNT -> TURKOSBLÅTT -> VIOLETT)
+   ========================================================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-overlay {
+  background: linear-gradient(135deg, rgba(8, 24, 38, 0.86) 0%, rgba(12, 46, 54, 0.74) 60%, rgba(15, 62, 66, 0.65) 100%) !important;
+}
+
+/* Själva norrskensslöjan som långsamt skiftar färg och svävar */
+.hero-overlay::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 75% 22%, rgba(16, 185, 129, 0.32) 0%, transparent 55%),
+    radial-gradient(ellipse at 30% 18%, rgba(56, 189, 248, 0.25) 0%, transparent 52%),
+    radial-gradient(ellipse at 55% 75%, rgba(139, 92, 246, 0.20) 0%, transparent 55%);
+  animation: auroraShift 18s ease-in-out infinite alternate;
+}
+
+@keyframes auroraShift {
+  0% {
+    transform: translate3d(-2%, -2%, 0) scale(1);
+    filter: hue-rotate(0deg);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(2%, 1%, 0) scale(1.04);
+    filter: hue-rotate(38deg); /* Skiftar mjukt mot turkos & arktiskt blått */
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-1%, 2%, 0) scale(1.02);
+    filter: hue-rotate(85deg); /* Skiftar mjukt mot dämpat polarskens-violett */
+    opacity: 0.78;
+  }
+}
+
+/* Sidfot med samma dämpade, levande norrskensskimmer */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #081B29 0%, #0E3542 55%, #114B4A 100%) !important;
+  border-top: 2px solid rgba(52, 211, 153, 0.55) !important;
+}
+
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 80% 15%, rgba(16, 185, 129, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 25% 80%, rgba(139, 92, 246, 0.16) 0%, transparent 55%);
+  animation: auroraShift 22s ease-in-out infinite alternate;
+}
+
+/* Subtil, dämpad norrskenston på varannan sektion */
+.section-alt {
+  background-color: #EEF5F6 !important;
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.08), transparent 48%),
+    radial-gradient(circle at 12% 88%, rgba(139, 92, 246, 0.06), transparent 48%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-overlay::after,
+  .site-footer::before {
+    animation: none;
+  }
+}
+
+/* LEVANDE, MJUKT SKIFTANDE NORRSKENSRIDÅ */
+.aurora-curtain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    rgba(16, 185, 129, 0.34),
+    rgba(56, 189, 248, 0.28),
+    rgba(139, 92, 246, 0.26),
+    rgba(20, 184, 166, 0.32)
+  );
+  background-size: 300% 300%;
+  animation: auroraWave 12s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes auroraWave {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-curtain {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   SLOW-MOTION NORRSKEN: GRÖNT -> HAVSBLÅTT -> VIOLETT/ROSA
+   ========================================================= */
+.aurora-curtain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.aurora-wave-1,
+.aurora-wave-2,
+.aurora-wave-3 {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  transition: opacity 2s ease;
+}
+
+/* 1. Ljus, viskande mint- och norrskensgrön */
+.aurora-wave-1 {
+  background: radial-gradient(ellipse at 72% 25%, rgba(110, 231, 183, 0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 25% 70%, rgba(153, 246, 228, 0.04) 0%, transparent 55%);
+  animation: auroraFade1 24s ease-in-out infinite;
+}
+
+/* 2. Ljus, mjuk is- och havsblå */
+.aurora-wave-2 {
+  background: radial-gradient(ellipse at 35% 22%, rgba(186, 230, 253, 0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 78% 68%, rgba(125, 211, 252, 0.04) 0%, transparent 55%);
+  animation: auroraFade2 24s ease-in-out infinite;
+}
+
+/* 3. Ljus, dämpad syren- och polarskensviolett */
+.aurora-wave-3 {
+  background: radial-gradient(ellipse at 65% 28%, rgba(216, 180, 254, 0.05) 0%, transparent 60%),
+              radial-gradient(ellipse at 28% 65%, rgba(245, 208, 254, 0.03) 0%, transparent 55%);
+  animation: auroraFade3 24s ease-in-out infinite;
+}
+
+/* Krispig läsbarhet för text & knappar i Hero på både dator och mobil */
+.hero-content h1,
+.hero-content p {
+  text-shadow: 0 2px 14px rgba(8, 24, 38, 0.72);
+}
+
+.hero-content .btn-secondary {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+  color: #FFFFFF !important;
+  backdrop-filter: blur(4px);
+}
+
+@keyframes auroraFade1 {
+  0%, 100% { opacity: 1; transform: translate3d(-2%, -1%, 0) scale(1); }
+  33% { opacity: 0.12; transform: translate3d(2%, 2%, 0) scale(1.05); }
+  66% { opacity: 0.15; transform: translate3d(0%, -2%, 0) scale(1.02); }
+}
+
+@keyframes auroraFade2 {
+  0%, 100% { opacity: 0.12; transform: translate3d(2%, 1%, 0) scale(1.03); }
+  33% { opacity: 1; transform: translate3d(-2%, -1%, 0) scale(1); }
+  66% { opacity: 0.15; transform: translate3d(1%, 2%, 0) scale(1.04); }
+}
+
+@keyframes auroraFade3 {
+  0%, 100% { opacity: 0.12; transform: translate3d(0%, 2%, 0) scale(1.02); }
+  33% { opacity: 0.15; transform: translate3d(-1%, -2%, 0) scale(1.04); }
+  66% { opacity: 1; transform: translate3d(2%, -1%, 0) scale(1); }
+}
+
+/* Krispiga snöflingor som syns tydligt över både ljusa och mörka ytor */
+.snowflake {
+  color: #BAE6FD !important;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)) !important;
+}
+
+/* HÅRDVARUACCELERERING SÅ SNÖN FALLER MJUKT ÄVEN UNDER SCROLL */
+.snow-layer {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.snowflake {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* SILKESLEN SCROLL UTAN FÖRDRÖJNING */
+html {
+  scroll-behavior: smooth !important;
+}
+
+/* SILKESLEN HOVRINGSEFFEKT PÅ LOGOTYP-SYMBOLEN */
+.brand-mark {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.45s ease !important;
+  will-change: transform;
+}
+
+.brand:hover .brand-mark {
+  transform: translateY(-2px) rotate(-4deg) scale(1.06) !important;
+  border-color: #6EE7B7 !important;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32), 0 4px 12px rgba(11, 37, 56, 0.25) !important;
+}
+
+/* =========================================================
+   RULLANDE BILDSPEL PÅ BRÖLLOP, FÖRETAG & RETREATS
+   ========================================================= */
+.slideshow-wrap {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+  box-shadow: 0 16px 40px rgba(11, 37, 56, 0.14);
+  border: 1px solid var(--border);
+  background: var(--forest);
+}
+
+.slideshow-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 0.85s ease-in-out;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+.slideshow-img.active {
+  opacity: 1;
+  z-index: 2;
+  animation: slowZoomIn 6.5s ease-out forwards;
+}
+
+.slideshow-img.leaving {
+  opacity: 0;
+  z-index: 1;
+  animation: slowZoomIn 6.5s ease-out forwards;
+  animation-play-state: paused;
+}
+
+@keyframes slowZoomIn {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.slideshow-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(11, 37, 56, 0.05) 45%, rgba(11, 37, 56, 0.78) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem 1.75rem;
+}
+
+.slideshow-caption {
+  color: #FFFFFF;
+  font-size: 0.98rem;
+  font-weight: 600;
+  max-width: 620px;
+  margin-bottom: 0.75rem;
+}
+
+.slideshow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.slideshow-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(11, 37, 56, 0.55);
+  color: #FFFFFF;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.slideshow-arrow:hover {
+  background: var(--forest);
+}
+
+@media (max-width: 640px) {
+  .slideshow-wrap {
+    height: 300px;
+  }
+}
+
+/* ÅTERSTÄLL VARM KOPPARORANGE FÖR TYDLIG KONTRAST PÅ BOKA-KNAPPAR */
+:root {
+  --copper: #C85A28 !important;
+  --copper-hover: #A8461B !important;
+}
+
+.btn-primary {
+  background-color: #C85A28 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-primary:hover {
+  background-color: #A8461B !important;
+}
+
+/* =========================================================
+   EVENTSIDA (/event), KVADRATISKT BILDSPEL & BOKNINGS-POPUP
+   ========================================================= */
+.events-page-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.event-cal-sticky {
+  position: sticky;
+  top: 96px;
+}
+
+.event-day-btn {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 0.45rem 0.15rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.2s;
+}
+
+.event-day-btn.has-events {
+  color: var(--forest);
+  border-color: rgba(16, 185, 129, 0.55);
+  background: #F4FBF9;
+}
+
+.event-day-btn.active {
+  background: var(--forest) !important;
+  color: #FFFFFF !important;
+  border-color: var(--forest) !important;
+}
+
+.event-card-row {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(11, 37, 56, 0.06);
+}
+
+.event-mini-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 230px;
+  background: var(--forest);
+  overflow: hidden;
+}
+
+.event-mini-slider img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.event-mini-nav {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.event-mini-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(11, 37, 56, 0.72);
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.event-card-body {
+  padding: 1.4rem 1.55rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.event-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.65rem 0 0.85rem;
+}
+
+.event-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(11, 37, 56, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.event-modal-box {
+  background: #FFFFFF;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.75rem;
+  box-shadow: 0 24px 60px rgba(11, 37, 56, 0.3);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 920px) {
+  .events-page-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .event-cal-sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .event-card-row {
+    grid-template-columns: 1fr;
+  }
+
+  .event-mini-slider {
+    height: 220px;
+  }
+
+  .event-card-body {
+    padding: 1.15rem;
+  }
+}
+
+/* KOMPAKTA, ENHETLIGA DATUMRUTOR I EVENTKALENDERN */
+.event-day-btn {
+  height: 38px !important;
+  padding: 0.2rem 0.15rem !important;
+  justify-content: center !important;
+  position: relative;
+}
+
+/* MJUK ÖVERGÅNG I EVENTKORTENS MINI-BILDSPEL */
+.event-mini-slider img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease-in-out;
+  pointer-events: none;
+}
+
+.event-mini-slider img.active {
+  opacity: 1;
+}
+
+.event-mini-nav {
+  z-index: 2;
+}
+
+/* =========================================================
+   PROFESSIONELL DETALJ-MODAL ("LÄS MER" POP-UP)
+   ========================================================= */
+.detail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: rgba(11, 37, 56, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.detail-modal-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 1040px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  box-shadow: 0 28px 70px rgba(11, 37, 56, 0.35);
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.detail-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 15;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--forest);
+  font-size: 1.35rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.detail-modal-gallery {
+  position: relative;
+  background: var(--forest);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 460px;
+}
+
+.detail-modal-main-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.55s ease-in-out;
+}
+
+.detail-modal-main-img.active {
+  opacity: 1;
+}
+
+.detail-modal-thumbs {
+  position: relative;
+  z-index: 5;
+  margin-top: auto;
+  padding: 0.85rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(11, 37, 56, 0.82) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.detail-modal-content {
+  padding: 2rem 2rem 1.75rem;
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+.detail-facts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+  padding: 1.1rem 0;
+  margin: 1rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.detail-fact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.4;
+}
+
+.detail-accordion-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-accordion-btn {
+  width: 100%;
+  padding: 0.85rem 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--forest);
+  cursor: pointer;
+  text-align: left;
+}
+
+@media (max-width: 860px) {
+  .detail-modal-card {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .detail-modal-gallery {
+    min-height: 260px;
+  }
+
+  .detail-modal-content {
+    max-height: none;
+    padding: 1.35rem 1.25rem 1.5rem;
+  }
+
+  .detail-facts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* LÅT HERO-BILDEN SYNAS MYCKET MER MEN BEHÅLL HÖG KONTRAST BAKOM TEXTEN */
+.hero-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 24, 38, 0.68) 0%,
+    rgba(8, 24, 38, 0.35) 52%,
+    rgba(8, 24, 38, 0.12) 100%
+  ) !important;
+}
+
+.hero-content h1,
+.hero-content p {
+  text-shadow: 0 2px 16px rgba(5, 16, 26, 0.92), 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+}
+
+@media (max-width: 768px) {
+  .hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 24, 38, 0.62) 0%,
+      rgba(8, 24, 38, 0.45) 60%,
+      rgba(8, 24, 38, 0.25) 100%
+    ) !important;
+  }
+}
+
+/* TYDLIGA, LJUSA LÄNKAR UTAN BLÅ/LILA STANDARD-FÄRG I SIDFOTEN */
+.site-footer a,
+.site-footer a:visited {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+
+.site-footer a:hover {
+  color: #6EE7B7 !important;
+}
+
+/* =========================================================
+   NY PROFESSIONELL ADMIN-PANEL (ÖVERSIKT, BOKNINGAR, KALENDER, EKONOMI)
+   ========================================================= */
+.admin-shell {
+  min-height: 100vh;
+  background: #F4F6F8;
+  color: #111827;
+}
+
+.admin-topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.admin-topbar-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.admin-tab-pill {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #374151;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-tab-pill:hover {
+  border-color: #111827;
+}
+
+.admin-tab-pill.active {
+  background: #18222F;
+  color: #FFFFFF;
+  border-color: #18222F;
+}
+
+.admin-main {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.admin-panel-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.admin-kpi-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  padding: 1.15rem 1.35rem;
+}
+
+.admin-kpi-card.highlight {
+  background: #FDFBF2;
+  border-color: #E8DC9B;
+}
+
+.admin-split-2-1 {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.admin-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid #E5E7EB;
+  border-left: 1px solid #E5E7EB;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.admin-cal-head {
+  background: #F9FAFB;
+  padding: 0.65rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4B5563;
+  border-right: 1px solid #E5E7EB;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.admin-cal-cell {
+  min-height: 96px;
+  background: #FFFFFF;
+  padding: 0.45rem;
+  border-right: 1px solid #E5E7EB;
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.admin-cal-cell.muted {
+  background: #F9FAFB;
+  color: #9CA3AF;
+}
+
+.admin-cal-chip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+  text-align: left;
+  border: none;
+  cursor: pointer;
+  line-height: 1.25;
+  display: block;
+  width: 100%;
+}
+
+.admin-cal-chip.booking {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.admin-cal-chip.event {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.admin-btn-dark {
+  background: #18222F;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1.15rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.admin-btn-dark:hover {
+  background: #0F172A;
+}
+
+@media (max-width: 960px) {
+  .admin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-split-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-cal-cell {
+    min-height: 70px;
+    padding: 0.25rem;
+  }
+}
+
+/* RESPONSIV MOBILANPASSNING FÖR ADMIN */
+@media (max-width: 768px) {
+  .admin-main {
+    padding: 1.25rem 0.9rem 3rem !important;
+  }
+
+  .admin-filter-bar-3,
+  .admin-filter-bar-4,
+  .admin-cat-bar-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-cal-grid {
+    min-width: 640px;
+  }
+
+  .admin-cal-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* =========================================================
+   100 % RESPONSIV MOBILANPASSNING FÖR ADMIN (UTLOGGAD & INLOGGAD)
+   ========================================================= */
+.admin-shell,
+.admin-main,
+.admin-panel-card {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  /* 1. Utloggad inloggningssida på mobil */
+  main.section .container > .card {
+    grid-template-columns: 1fr !important;
+  }
+
+  main.section .container > .card > div:first-child {
+    min-height: 200px !important;
+    max-height: 220px !important;
+  }
+
+  main.section .container > .card > div:last-child {
+    padding: 1.5rem 1.25rem !important;
+  }
+
+  /* 2. Inloggad Admin-topbar & flikar */
+  .admin-topbar-inner {
+    padding: 0.75rem 1rem !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+
+  .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem !important;
+  }
+
+  .admin-tab-pill {
+    padding: 0.4rem 0.75rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* 3. Huvudyta, rubriker & KPI-kort */
+  .admin-main {
+    padding: 1.15rem 0.85rem 2.5rem !important;
+    overflow-x: hidden;
+  }
+
+  .admin-main h1 {
+    font-size: 1.65rem !important;
+  }
+
+  .admin-kpi-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem !important;
+  }
+
+  .admin-panel-card {
+    padding: 1rem !important;
+    border-radius: 12px !important;
+  }
+
+  /* 4. Filterfält, tvåkolumnsvyer & kategoristaplar */
+  .admin-filter-bar-4,
+  .admin-split-2-1,
+  .admin-cat-bar-row {
+    grid-template-columns: 1fr !important;
+    gap: 0.55rem !important;
+  }
+
+  .admin-cat-bar-row strong {
+    text-align: left !important;
+  }
+
+  /* 5. Smidig horisontell scroll inuti breda tabeller & kalender utan att sidans bredd spricker */
+  .admin-panel-card[style*="overflowX"] {
+    width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-cal-scroll {
+    width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* =========================================================
+   MOBILANPASSNING FÖR TABELLER (ÖVERSIKT, BOKNINGAR, EKONOMI) & KALENDER
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Ta bort bredd-tvånget (minWidth: 720 / 560) och stapla tabellraderna som mobilkort */
+  .admin-panel-card > div[style*="min-width"] {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .admin-panel-card > div[style*="min-width"] > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.45rem !important;
+    padding: 1rem !important;
+  }
+
+  /* Gör kalendern smidig att svepa i sidled inom sin egen ram utan att spräcka sidan */
+  .admin-cal-scroll {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-cal-grid {
+    min-width: 560px !important;
+  }
+
+  .admin-cal-head {
+    font-size: 0.72rem !important;
+    padding: 0.45rem 0.25rem !important;
+  }
+
+  .admin-cal-cell {
+    min-height: 76px !important;
+    padding: 0.35rem !important;
+  }
+}
+
+/* FIX: HÅLL KALENDERN 100 % INNANFÖR MOBILSKÄRMENS BREDD */
+.admin-split-2-1 > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .admin-cal-grid {
+    min-width: 0 !important;
+    width: 100% !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+
+  .admin-cal-head {
+    font-size: 0.65rem !important;
+    padding: 0.35rem 0.1rem !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-cal-cell {
+    min-width: 0 !important;
+    min-height: 58px !important;
+    padding: 0.2rem !important;
+  }
+
+  .admin-cal-chip {
+    font-size: 0.62rem !important;
+    padding: 0.15rem 0.2rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* SÄKERSTÄLL ATT HAMBURGARMENYN ALLTID ÄR KLICKBAR PÅ MOBILEN */
+.aurora-curtain {
+  pointer-events: none !important;
+}
+
+.mobile-menu-btn,
+.nav-toggle {
+  position: relative;
+  z-index: 25 !important;
+  cursor: pointer;
+}
+
+/* TYDLIG STORLEK PÅ MOBILMENYKNAPPEN (☰ / ✕) */
+.hamburger {
+  font-size: 1.75rem !important;
+  line-height: 1 !important;
+  padding: 0.35rem 0.5rem !important;
+}
+
+/* =========================================================
+   HANDSKISSADE NORRLÄNDSKA KANTDEKORATIONER
+   ========================================================= */
+.section-with-decor {
+  position: relative;
+  overflow: hidden;
+}
+
+.nordic-sketch {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  color: #1B4332;
+  opacity: 0.14;
+  transition: opacity 0.3s ease;
+}
+
+.section-with-decor > .container {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 960px) {
+  .nordic-sketch {
+    opacity: 0.08;
+    transform: scale(0.75);
+  }
+}
+
+@media (max-width: 1340px) {
+  .nordic-sketch {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   RESPONSIV BOKNINGSSIDA & KNAPP EFTER BOKNINGSÖVERSIKT
+   ========================================================= */
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.booking-summary-card {
+  position: sticky;
+  top: 96px;
+}
+
+.booking-next-btn-wrap {
+  grid-column: 2;
+}
+
+@media (max-width: 900px) {
+  .booking-layout {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+
+  .booking-summary-card {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .booking-next-btn-wrap {
+    grid-column: 1 !important;
+    width: 100% !important;
+  }
+
+  .booking-cat-grid,
+  .booking-item-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cal-grid {
+    gap: 0.25rem !important;
+  }
+
+  .cal-day-btn {
+    padding: 0.35rem 0.1rem !important;
+    font-size: 0.82rem !important;
+  }
+}
+
+/* =========================================================
+   100 % RESPONSIVA RUTOR & KALENDER PÅ BOKNINGSSIDAN (MOBIL)
+   ========================================================= */
+@media (max-width: 820px) {
+  .booking-layout,
+  .booking-layout > *,
+  .booking-layout .card,
+  .booking-summary-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Tvinga alla rutnät (kategorier, val, formulärrader) inuti bokningssidan till 1 kolumn */
+  .booking-layout div[style*="grid-template-columns"],
+  .booking-cat-grid,
+  .booking-item-grid,
+  .cat-grid,
+  .item-grid,
+  .payment-btn-grid,
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Minska paddingen i rutorna på mobilen så texterna får gott om plats */
+  .booking-layout .card,
+  .booking-summary-card {
+    padding: 1.15rem !important;
+  }
+
+  /* Håll hela kalendern exakt innanför kortets bredd */
+  .cal-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 0.2rem !important;
+    width: 100% !important;
+  }
+
+  .cal-weekday {
+    font-size: 0.68rem !important;
+    padding: 0.2rem 0 !important;
+    overflow: hidden;
+  }
+
+  .cal-day-btn {
+    min-width: 0 !important;
+    padding: 0.35rem 0.05rem !important;
+    font-size: 0.78rem !important;
+  }
+}
+
+/* ANPASSA RUBRIKEN "DIN BOKNINGSSAMMANFATTNING" PÅ MOBIL */
+@media (max-width: 600px) {
+  .booking-summary-card h2,
+  .booking-summary-card h3 {
+    font-size: 1.35rem !important;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
+/* SE TILL ATT INGA LÅNGA RUBRIKER STICKER UT PÅ MOBILEN */
+@media (max-width: 600px) {
+  .booking-layout h2,
+  .booking-layout h3,
+  main.section h2,
+  main.section h3 {
+    font-size: 1.22rem !important;
+    line-height: 1.25 !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+  }
+}
+
+/* TYDLIGARE KONTRAST PÅ HERO-BADGEN */
+.hero-badge,
+.hero-content > span:first-child {
+  background: rgba(8, 24, 38, 0.78) !important;
+  border: 1.5px solid rgba(110, 231, 183, 0.65) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75) !important;
+  box-shadow: 0 6px 20px rgba(8, 24, 38, 0.35) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* =========================================================
+   MJUK ÖVERGÅNG FÖR GÄSTOMDÖMEN (INGET HOPP) & STJÄRNVÄLJARE
+   ========================================================= */
+.review-stage {
+  position: relative;
+  min-height: 235px;
+  display: grid;
+  align-items: center;
+}
+
+.review-slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.45s ease-in-out, transform 0.45s ease-in-out;
+  pointer-events: none;
+}
+
+.review-slide.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.star-picker-row {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.star-picker-btn {
+  background: var(--bg-sand);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #D1D5DB;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star-picker-btn.filled {
+  color: #D97706;
+  border-color: #F59E0B;
+  background: #FFFBEB;
+}
+
+@media (max-width: 640px) {
+  .review-stage {
+    min-height: 295px;
+  }
+}
+
+/* =========================================================
+   3-KORTS OMDÖMESKARUSELL UTAN HÖJDHOPP + MJUK ÖVERGÅNG
+   ========================================================= */
+.reviews-grid-stage {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  min-height: 280px;
+  align-items: stretch;
+  animation: reviewFadeIn 0.45s ease;
+}
+
+@keyframes reviewFadeIn {
+  from {
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.review-card-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.65rem 1.5rem;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .reviews-grid-stage {
+    grid-template-columns: 1fr;
+    min-height: 240px;
+  }
+}
+
+/* LÅS HÖJDEN PÅ OMDÖMES-SEKTIONEN SÅ ATT NEDERKANTEN ALDRIG HOPPAR */
+.reviews-grid-stage {
+  min-height: 365px !important;
+  align-items: stretch !important;
+}
+
+@media (max-width: 900px) {
+  .reviews-grid-stage {
+    min-height: 820px !important;
+  }
+}
+
+/* EXAKT LÅST HÖJD UTAN HOPP + TÄTT MELLAN TEXT OCH NAMN */
+.reviews-grid-stage {
+  height: 310px !important;
+  min-height: 310px !important;
+  max-height: 310px !important;
+  align-items: stretch !important;
+}
+
+.review-card-box {
+  justify-content: flex-start !important;
+  gap: 0.75rem !important;
+  padding: 1.4rem !important;
+  height: 100% !important;
+}
+
+.review-card-box > div:last-child {
+  margin-top: auto !important;
+}
+
+@media (max-width: 900px) {
+  .reviews-grid-stage {
+    height: auto !important;
+    min-height: 760px !important;
+    max-height: none !important;
+  }
+}
+
+/* STILRENA SOCIALA MEDIER-IKONER I SIDFOTEN */
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.9) !important;
+  transition: all 0.2s ease;
+}
+
+.footer-social-link:hover {
+  border-color: #6EE7B7;
+  background: rgba(110, 231, 183, 0.14);
+  color: #6EE7B7 !important;
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   SKRIVANDE PRICKAR (TYPING INDICATOR) FÖR LUMI AI-CHATT
+   ========================================================= */
+.lumi-typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.65rem 0.95rem;
+  border-radius: 14px;
+  background: var(--bg-sand);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+}
+
+.lumi-typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--forest);
+  opacity: 0.45;
+  animation: lumiDotPulse 1.2s infinite ease-in-out;
+}
+
+.lumi-typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.lumi-typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes lumiDotPulse {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* LÅT EVENT-INGRESSEN ANVÄNDA HELA SIDBREDDEN UTAN RADBRYTNING PÅ DATOR */
+#event .section-lead,
+#event p,
+.events-header p,
+.section-header p {
+  max-width: 200% !important;
+}
