@@ -175,8 +175,21 @@ export default function Footer() {
             >
               {isEn ? 'Privacy Policy' : 'Integritetspolicy'}
             </button>
+            <span aria-hidden="true" style={{ opacity: 0.55 }}>&bull;</span>
+            <Link
+              to="/admin"
+              style={{
+                color: 'rgba(255, 255, 255, 0.65)',
+                fontSize: '0.84rem',
+                textDecoration: 'none'
+              }}
+            >
+              {isEn ? 'Staff' : 'Personal / Admin'}
+            </Link>
 
             <span aria-hidden="true" style={{ opacity: 0.35, margin: '0 0.15rem' }}>|</span>
+
+            {/* Här ligger dina Instagram- och Facebook-ikoner kvar */}
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
               <a
@@ -213,7 +226,6 @@ export default function Footer() {
             &copy; 2026 Loimos Bastuträdg&aring;rd &bull; Holm&ouml;n
           </div>
         </div>
-
       </footer>
 
          {/* POP-UP MODAL FÖR AVBOKNINGSREGLER & INTEGRITETSPOLICY */}

@@ -1,621 +1,914 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useState, useMemo } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useLang } from './LanguageContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import { useLang } from './LanguageContext';
+import ChatWidget from './ChatWidget';
+import FerryDrawer from './FerryDrawer';
 
-const CATALOG = [
-  {
-    catKey: 'bastu',
-    catLabel: { sv: 'Bastu & Kallbad', en: 'Sauna & Cold Plunge' },
-    items: [
-      { id: 'bastu-gemensam', name: { sv: 'Gemensam bastu (Drop-in)', en: 'Shared sauna (Drop-in)' }, unitPrice: 150, unitType: 'person', baseSpots: 8, maxGuests: 8, hasTime: true, desc: { sv: 'Enskild plats i vedeldad bastu & kallbad (max 8 pers).', en: 'Individual spot in wood-fired sauna & cold plunge (max 8 guests).' } },
-      { id: 'bastu-privat', name: { sv: 'Privat bastu (Hela bastun)', en: 'Private sauna (Entire sauna)' }, unitPrice: 1200, unitType: 'flat', baseSpots: 1, maxGuests: 8, hasTime: true, desc: { sv: 'Hela bastun & kallbadet privat (max 8 pers).', en: 'Entire sauna & cold plunge privately (max 8 guests).' } }
-    ]
-  },
-  {
-    catKey: 'gardshuset',
-    catLabel: { sv: 'Gårdshuset & Boende', en: 'Farmhouse & Stay' },
-    items: [
-      { id: 'boende-lagenhet', name: { sv: 'Hela lägenheten (3 rok, 6 bäddar)', en: 'Entire Apartment (3 rooms, 6 beds)' }, unitPrice: 2250, unitType: 'flat', baseSpots: 1, maxGuests: 6, hasTime: false, desc: { sv: 'Två sovrum, sex bäddar, dusch, toalett och kokvrå (dygn).', en: 'Two bedrooms, six beds, shower, WC & kitchenette (24h).' } },
-      { id: 'boende-rum', name: { sv: 'Ett rum i lägenheten (2 bäddar)', en: 'One Room in Apartment (2 beds)' }, unitPrice: 750, unitType: 'flat', baseSpots: 3, maxGuests: 2, hasTime: false, desc: { sv: 'Privat sovrum med delad dusch, toalett & kokvrå (dygn).', en: 'Private bedroom with shared shower, WC & kitchenette (24h).' } },
-      { id: 'lokal-kok', name: { sv: 'Restaurangkök & terrass (dygn)', en: 'Restaurant Kitchen & Terrace (24h)' }, unitPrice: 1500, unitType: 'flat', baseSpots: 1, maxGuests: 50, hasTime: true, desc: { sv: 'Fullt utrustat kök inkl. el + terrass för 50 pers (även 450 kr/tim).', en: 'Equipped kitchen incl. electricity + terrace for 50 (or 450 SEK/hr).' } }
-    ]
-  },
-  {
-    catKey: 'lokaler',
-    catLabel: { sv: 'Gården & Lokaler', en: 'Farm & Venues' },
-    items: [
-      { id: 'lokal-studio', name: { sv: 'Yoga- och dansstudio', en: 'Yoga & Dance Studio' }, unitPrice: 1200, unitType: 'flat', baseSpots: 1, maxGuests: 25, hasTime: true, desc: { sv: 'Upp till 25 pers, braskamin & havsutsikt (heldag).', en: 'Up to 25 guests, wood stove & sea view (full day).' } },
-      { id: 'lokal-loge', name: { sv: 'Logen & Dansbanan', en: 'The Barn & Dance Floor' }, unitPrice: 2500, unitType: 'flat', baseSpots: 1, maxGuests: 40, hasTime: true, desc: { sv: 'Ca 40 pers, scen, bar, projektor & sovplatser (dygn).', en: 'Approx. 40 guests, stage, bar, projector & loft (24h).' } },
-      { id: 'lokal-paviljong', name: { sv: 'Paviljongen & Växthuset', en: 'Pavilion & Greenhouse' }, unitPrice: 600, unitType: 'flat', baseSpots: 4, maxGuests: 15, hasTime: true, desc: { sv: 'Grönskande oas i innergården för mindre grupper & samtal.', en: 'Lush courtyard oasis for smaller groups & gatherings.' } },
-      { id: 'lokal-utekok', name: { sv: 'Utekök med grill & vedugn', en: 'Outdoor Kitchen & Wood Oven' }, unitPrice: 950, unitType: 'flat', baseSpots: 2, maxGuests: 20, hasTime: true, desc: { sv: 'Matlagning över öppen eld & vedugnsbakad pizza.', en: 'Open-fire cooking & wood-fired pizza oven.' } }
-    ]
-  },
-  {
-    catKey: 'paket',
-    catLabel: { sv: 'Upplevelsepaket', en: 'Experience Packages' },
-    items: [
-      { id: 'paket-reset', name: { sv: 'Reset – 24h återhämtning', en: 'Reset – 24h Recovery' }, unitPrice: 2400, unitType: 'person', baseSpots: 10, maxGuests: 10, hasTime: false, desc: { sv: 'Boende på Prästgården, somatics, bastu, picknick, middag & cykel.', en: 'Stay at Prästgården, somatics, sauna, picnic, dinner & bike.' } },
-      { id: 'paket-sot-tand', name: { sv: 'Söt Tand – smakvandring', en: 'Sweet Tooth – tasting walk' }, unitPrice: 580, unitType: 'person', baseSpots: 14, maxGuests: 14, hasTime: true, desc: { sv: 'Hemrökt sik, tre smakstopp, cykel & middag över öppen eld.', en: 'Smoked whitefish, three tasting stops, bike & open-fire dinner.' } },
-      { id: 'paket-romantisk', name: { sv: 'Romantisk getaway (för två)', en: 'Romantic Getaway (for two)' }, unitPrice: 4250, unitType: 'flat', baseSpots: 4, maxGuests: 2, hasTime: false, desc: { sv: 'Enskild bastu, övernattning, cyklar, bubbel & middag.', en: 'Private sauna, overnight stay, bikes, bubbly & dinner.' } },
-      { id: 'paket-kalaset', name: { sv: 'Kalaset mitt på dan', en: 'Midday Celebration' }, unitPrice: 420, unitType: 'person', baseSpots: 20, maxGuests: 20, hasTime: true, desc: { sv: 'Fika, guidad tur, bastu, vedugnspizza & lunchbeat-disco.', en: 'Fika, guided tour, sauna, wood-fired pizza & lunch-beat disco.' } }
-    ]
-  },
-  
-  {
-    catKey: 'stranden',
-    catLabel: { sv: 'Stranden, Havet & Camping', en: 'Beach, Sea & Camping' },
-    items: [
-      { id: 'camping-strand', name: { sv: 'Tältplats vid stranden', en: 'Tent pitch near the beach' }, unitPrice: 150, unitType: 'person', baseSpots: 50, maxGuests: 50, hasTime: false, desc: { sv: 'Slå upp tältet på sanden nära havet inkl. servicehus och dusch (150 kr/pers/dygn).', en: 'Pitch your tent on the sand near the sea incl. service house & showers (150 SEK/pp/night).' } },
-      { id: 'camping-glantan', name: { sv: 'Camping i skogsgläntan', en: 'Camping in the Forest Glade' }, unitPrice: 150, unitType: 'person', baseSpots: 50, maxGuests: 50, hasTime: false, desc: { sv: 'Vindskyddad tältplats bland granar och blåbärsris inkl. servicehus och dusch (150 kr/pers/dygn).', en: 'Sheltered tent pitch among spruces & bilberry bushes incl. service house & showers (150 SEK/pp/night).' } },
-      { id: 'aktivitet-kajak-sup', name: { sv: 'Kajak & SUP vid stranden', en: 'Kayak & SUP by the beach' }, unitPrice: 250, unitType: 'person', baseSpots: 8, maxGuests: 8, hasTime: true, desc: { sv: 'Paddla längs Holmöns kust och skärgård (från 250 kr/pers).', en: 'Paddle along Holmön’s coast and archipelago (from 250 SEK/pp).' } },
-      { id: 'aktivitet-cykel', name: { sv: 'Cykel & picknickkorg', en: 'Bike & Picnic Basket' }, unitPrice: 200, unitType: 'person', baseSpots: 12, maxGuests: 12, hasTime: true, desc: { sv: 'Upptäck ön i egen takt med lokal picknickkorg (från 200 kr/pers).', en: 'Explore the island at your own pace with a local picnic basket (from 200 SEK/pp).' } },
-      { id: 'aktivitet-boule-volley', name: { sv: 'Boule & Beachvolleyboll', en: 'Pétanque & Beach Volleyball' }, unitPrice: 200, unitType: 'flat', baseSpots: 4, maxGuests: 16, hasTime: true, desc: { sv: 'Bana och utrustning för kompisgänget vid stranden (från 200 kr/pass).', en: 'Court and equipment for friends by the beach (from 200 SEK/session).' } }
-    ]
-  },
-
- 
+const CATEGORIES = [
+  { key: 'bastu', title: { sv: 'Bastu & kallbad', en: 'Sauna & cold plunge' } },
+  { key: 'paket', title: { sv: 'Upplevelsepaket', en: 'Experience packages' } },
+  { key: 'camping', title: { sv: 'Camping & tältplats', en: 'Camping & tent pitch' } },
+  { key: 'stranden', title: { sv: 'Stranden & havet', en: 'The beach & sea' } },
+  { key: 'boende', title: { sv: 'Boende', en: 'Accommodation' } },
+  { key: 'lokaler', title: { sv: 'Lokaler & gård', en: 'Venues & farm' } },
+  { key: 'event', title: { sv: 'Event & kvällar', en: 'Events & evenings' } }
 ];
 
-const ALL_TIME_SLOTS = [
-  '09.00–11.00',
-  '11.30–13.30',
-  '14.00–16.00',
-  '16.30–18.30',
-  '19.00–21.00',
-  '21.15–23.00'
-];
+const ITEMS_BY_CAT = {
+  bastu: [
+    { id: 'bastu-gemensam', price: 150, perPerson: true, title: { sv: 'Gemensam bastu & kallbad (Drop-in)', en: 'Shared sauna & cold plunge (Drop-in)' }, meta: { sv: '2 tim • 150 kr/pers', en: '2 hrs • 150 SEK/pp' } },
+    { id: 'bastu-privat', price: 1200, perPerson: false, title: { sv: 'Privat bastu (Hela bastun)', en: 'Private sauna (Exclusive)' }, meta: { sv: '2,5 tim • upp till 10 pers • 1 200 kr', en: '2.5 hrs • up to 10 guests • 1,200 SEK' } }
+  ],
+  paket: [
+    { id: 'reset', price: 2450, perPerson: true, title: { sv: 'Reset – 24 timmars återhämtning', en: 'Reset – 24h recovery' }, meta: { sv: 'Övernattning, bastu, somatics & middag • 2 450 kr/pers', en: 'Stay, sauna, somatics & dinner • 2,450 SEK/pp' } },
+    { id: 'sot-tand', price: 1150, perPerson: true, title: { sv: 'Söt Tand – smakvandring & cykeltur', en: 'Sweet Tooth – tasting & bike tour' }, meta: { sv: 'Heldag med lokal mat & bastu • 1 150 kr/pers', en: 'Full day with local food & sauna • 1,150 SEK/pp' } },
+    { id: 'romantisk', price: 2950, perPerson: false, title: { sv: 'Romantisk getaway (för två)', en: 'Romantic getaway (for two)' }, meta: { sv: 'Privat bastu, middag & övernattning • 2 950 kr/par', en: 'Private sauna, dinner & stay • 2,950 SEK/couple' } },
+    { id: 'kalaset', price: 890, perPerson: true, title: { sv: 'Kalaset mitt på dan', en: 'Midday celebration' }, meta: { sv: 'Vedugnspizza, bastu & lunchbeat • 890 kr/pers', en: 'Wood-fired pizza, sauna & lunch-beat • 890 SEK/pp' } }
+  ],
+  camping: [
+    { id: 'talt-sanden', price: 150, perPerson: true, title: { sv: 'Tältplats vid stranden', en: 'Tent pitch by the beach' }, meta: { sv: 'Slå upp tältet på sanden nära havet inkl. servicehus & dusch • 150 kr/pers/dygn', en: 'Pitch your tent on the sand near the sea incl. service house & shower • 150 SEK/pp/night' } },
+    { id: 'camping-glantan', price: 150, perPerson: true, title: { sv: 'Camping i skogsgläntan', en: 'Camping in the forest glade' }, meta: { sv: 'Vindskyddat läge bland granar och blåbärsris inkl. servicehus & dusch • 150 kr/pers/dygn', en: 'Sheltered spot among spruces & bilberries incl. service house & shower • 150 SEK/pp/night' } }
+  ],
+  stranden: [
+    { id: 'kajak-sup', price: 250, perPerson: true, title: { sv: 'Kajak & SUP vid stranden', en: 'Kayak & SUP by the beach' }, meta: { sv: 'Paddla längs Holmöns kust och skärgård • 250 kr/pers', en: 'Paddle along the coast and archipelago of Holmön • 250 SEK/pp' } },
+    { id: 'cykel-picknick', price: 200, perPerson: true, title: { sv: 'Cykel & picknickkorg', en: 'Bicycle & picnic basket' }, meta: { sv: 'Upptäck ön i egen takt med lokal picknickkorg • 200 kr/pers', en: 'Explore the island at your own pace with a local picnic basket • 200 SEK/pp' } },
+    { id: 'boule-beachvolley', price: 200, perPerson: false, title: { sv: 'Boule & Beachvolleyboll', en: 'Boules & Beach Volleyball' }, meta: { sv: 'Bana och utrustning för kompisgänget vid stranden • 200 kr', en: 'Court and equipment for your group by the beach • 200 SEK' } }
+  ],
+  boende: [
+    { id: 'gardshuset', price: 3200, perPerson: false, title: { sv: 'Gårdshuset (Hela huset)', en: 'The Farmhouse (Entire house)' }, meta: { sv: 'Plats för större sällskap • 3 200 kr/dygn', en: 'Space for larger groups • 3,200 SEK/night' } },
+    { id: 'lagenhet-3rok', price: 2250, perPerson: false, title: { sv: 'Boende – Lägenhet (3 rok)', en: 'Stay – Apartment (2 bedrooms)' }, meta: { sv: 'Upp till 6 bäddar • 2 250 kr/dygn', en: 'Up to 6 beds • 2,250 SEK/night' } },
+    { id: 'rum-2badd', price: 750, perPerson: false, title: { sv: 'Boende – Enstaka rum (2 bäddar)', en: 'Stay – Single room (2 beds)' }, meta: { sv: 'Privat rum i boendedelen • 750 kr/dygn', en: 'Private room • 750 SEK/night' } }
+  ],
+  lokaler: [
+    { id: 'yogastudio', price: 2200, perPerson: false, title: { sv: 'Yoga- och dansstudio med havsutsikt', en: 'Sea-view yoga & dance studio' }, meta: { sv: 'Halvdag inkl. mattor (eller 350 kr/tim) • 2 200 kr', en: 'Half-day incl. mats (or 350 SEK/hr) • 2,200 SEK' } },
+    { id: 'logen', price: 4500, perPerson: false, title: { sv: 'Logen – fest, middag & dans', en: 'The Barn – dinner & celebration' }, meta: { sv: 'Upp till 80 gäster (eller 450 kr/tim) • 4 500 kr/dag', en: 'Up to 80 guests (or 450 SEK/hr) • 4,500 SEK/day' } },
+    { id: 'restaurangkok-tim', price: 450, perPerson: false, title: { sv: 'Restaurangkök & terrass (Timhyra)', en: 'Restaurant kitchen & terrace (Hourly)' }, meta: { sv: 'Fullt utrustat kök inkl. el • 450 kr/tim', en: 'Fully equipped kitchen incl. electricity • 450 SEK/hr' } },
+    { id: 'restaurangkok-dygn', price: 1500, perPerson: false, title: { sv: 'Restaurangkök & terrass (Heldag / Dygn)', en: 'Restaurant kitchen & terrace (Full day)' }, meta: { sv: 'Fullt utrustat kök & terrass (ca 50 pers) • 1 500 kr/dygn', en: 'Fully equipped kitchen & terrace • 1,500 SEK/day' } },
+    { id: 'paviljong', price: 1800, perPerson: false, title: { sv: 'Paviljongen', en: 'The Pavilion' }, meta: { sv: 'Inglasad samlingsplats i trädgården • 1 800 kr', en: 'Glazed garden pavilion • 1,800 SEK' } },
+    { id: 'utekok', price: 2500, perPerson: false, title: { sv: 'Utekök & vedeldad pizzaugn', en: 'Outdoor kitchen & wood-fired oven' }, meta: { sv: 'Halvdag/kväll • 2 500 kr', en: 'Half-day/evening • 2,500 SEK' } }
+  ],
+  event: [
+    { id: 'bastukvall', price: 250, perPerson: true, title: { sv: 'Öppen bastukväll & eldstad', en: 'Open sauna night & fire pit' }, meta: { sv: 'Fredagar & lördagar • 250 kr/pers', en: 'Fridays & Saturdays • 250 SEK/pp' } },
+    { id: 'pizza-bars', price: 295, perPerson: true, title: { sv: 'Vedugnsbakad pizza & skärgårdskväll', en: 'Wood-fired pizza & archipelago evening' }, meta: { sv: 'Inkl. valfri pizza • 295 kr/pers', en: 'Incl. choice of pizza • 295 SEK/pp' } }
+  ]
+};
 
+const ITEM_ALIASES = {
+  'sweet-tooth': 'sot-tand',
+  'sottand': 'sot-tand',
+  'sot_tand': 'sot-tand',
+  'romantic': 'romantisk',
+  'romantisk-getaway': 'romantisk',
+  'kalaset-mitt-pa-dan': 'kalaset',
+  'reset-24h': 'reset',
+  'tent': 'talt-sanden',
+  'talt': 'talt-sanden',
+  'taltplats': 'talt-sanden',
+  'camping': 'camping-glantan',
+  'kayak': 'kajak-sup',
+  'kajak': 'kajak-sup',
+  'bike': 'cykel-picknick',
+  'cykel': 'cykel-picknick',
+  'boule': 'boule-beachvolley',
+  'beachvolley': 'boule-beachvolley',
+  'studio': 'yogastudio',
+  'yoga': 'yogastudio',
+  'yoga-studio': 'yogastudio',
+  'barn': 'logen',
+  'loge': 'logen',
+  'farmhouse': 'gardshuset',
+  'lagenhet': 'gardshuset',
+  'boende': 'gardshuset'
+};
+
+const BOOKING_EXTRAS = {
+  bastu: [
+    { id: 'towel-robe', price: 95, perPerson: true, title: { sv: 'Handduk & badrockspaket', en: 'Towel & bathrobe set' } },
+    { id: 'birch-whisk', price: 120, perPerson: false, title: { sv: 'Färsk björkruska & eterisk bastuolja', en: 'Fresh birch whisk & essential sauna oil' } },
+    { id: 'cold-drink', price: 75, perPerson: true, title: { sv: 'Kall norrländsk dryck & snacks vid elden', en: 'Cold Nordic drink & snacks by the fire' } }
+  ],
+  paket: [
+    { id: 'late-checkout', price: 350, perPerson: false, title: { sv: 'Sen utcheckning & extra bastutimme', en: 'Late check-out & extra sauna hour' } },
+    { id: 'bike-rental', price: 180, perPerson: true, title: { sv: 'Cykelhyra för utflykt till Berguddens fyr', en: 'Bicycle rental to Bergudden Lighthouse' } }
+  ],
+  camping: [
+    { id: 'breakfast-basket', price: 145, perPerson: true, title: { sv: 'Norrländsk frukostkorg till tältet', en: 'Nordic breakfast basket delivered' } },
+    { id: 'firewood-pack', price: 110, perPerson: false, title: { sv: 'Extra vedkorg & tändmaterial till eldstaden', en: 'Extra firewood & kindling for fire pit' } },
+    { id: 'sauna-addon', price: 120, perPerson: true, title: { sv: 'Kvällspass i vedeldad bastu', en: 'Evening wood-fired sauna session' } }
+  ],
+  stranden: [
+    { id: 'picnic-upgrade', price: 145, perPerson: true, title: { sv: 'Utökad norrländsk fikakorg', en: 'Deluxe Nordic picnic basket' } },
+    { id: 'sauna-addon', price: 120, perPerson: true, title: { sv: 'Bastu & kallbad efter aktiviteten', en: 'Sauna & cold plunge after activity' } }
+  ],
+  boende: [
+    { id: 'breakfast-basket', price: 145, perPerson: true, title: { sv: 'Norrländsk frukostkorg vid dörren', en: 'Nordic breakfast basket at your door' } },
+    { id: 'linen-pack', price: 150, perPerson: true, title: { sv: 'Sänglinne & badlakan', en: 'Bed linen & bath towels' } },
+    { id: 'bike-rental', price: 180, perPerson: true, title: { sv: 'Cykelhyra (heldag på Holmön)', en: 'Full-day bicycle rental on Holmön' } }
+  ],
+  lokaler: [
+    { id: 'pizza-oven-prep', price: 450, perPerson: false, title: { sv: 'Färdigeldad vedugn & degpaket', en: 'Pre-heated wood oven & dough kit' } },
+    { id: 'extra-sauna', price: 850, perPerson: false, title: { sv: 'Lägg till 2 timmar privat bastu', en: 'Add 2 hours private sauna' } }
+  ],
+  event: [
+    { id: 'sauna-addon', price: 120, perPerson: true, title: { sv: 'Kvällsbastu efter eventet', en: 'Evening sauna after the event' } },
+    { id: 'welcome-drink', price: 85, perPerson: true, title: { sv: 'Alkoholfri välkomstdrink vid ankomst', en: 'Non-alcoholic welcome drink on arrival' } }
+  ]
+};
+
+const TIME_SLOTS = {
+  bastu: ['09:30–11:30', '12:00–14:00', '15:00–17:00', '17:30–19:30', '20:00–22:00'],
+  paket: ['Ankomst 10:00 (Förmiddag)', 'Ankomst 12:00 (Lunchstart)', 'Ankomst 14:00 (Eftermiddag)', 'Ankomst 16:00 (Kvällsstart)'],
+  camping: ['Incheckning från 14:00', 'Incheckning från 16:00', 'Incheckning från 18:00'],
+  stranden: ['09:00–12:00', '12:00–15:00', '15:00–18:00', '18:00–21:00', 'Heldag från 10:00'],
+  boende: ['Incheckning från 15:00', 'Sen incheckning (efter 18:00)'],
+  lokaler: ['Förmiddag 09:00–13:00', 'Eftermiddag 13:00–17:00', 'Kväll 17:00–22:00', 'Heldag 09:00–22:00'],
+  event: ['16:00–19:00', '17:30–20:30', '19:00–22:00', '20:00–23:00']
+};
+
+const WEEKDAYS_SV = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
+const WEEKDAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTHS_SV = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-function getDayAvailability(isoDate, item, bookings) {
-  const today = new Date();
-  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  if (isoDate < todayIso) {
-    return { status: 'past', spots: 0, disabled: true };
-  }  if (!item) return { spots: 0, slots: [], status: 'red', unlimited: false };
-  const dayNum = Number(isoDate.split('-')[2]);
-  const seed = (dayNum * 7 + item.id.length * 3) % 10;
-  const booked = bookings
-    .filter((b) => b.date === isoDate && b.title.toLowerCase().includes(item.name.sv.slice(0, 8).toLowerCase()))
-    .reduce((sum, b) => sum + (item.unitType === 'person' ? (Number(b.guests) || 1) : 1), 0);
-
-  if (item.id === 'camping-strand' || item.id === 'camping-glantan') {
-    const spots = Math.max(0, 50 - booked);
-    return { spots, slots: [], status: 'green', unlimited: true };
-  }
-
-  let spots = item.baseSpots;
-  if (item.unitType === 'person') {
-    if (seed === 0 || seed === 5) spots = 0; // röd (0 platser)
-    else if (seed === 1 || seed === 6) spots = 1; // gul (1 plats)
-    else if (seed === 2) spots = 2; // gul (2 platser)
-    else if (seed === 7) spots = 3; // gul (3 platser)
-    else if (seed === 3 || seed === 8) spots = Math.min(5, item.baseSpots); // grön
-    else if (seed === 4) spots = Math.min(7, item.baseSpots); // grön
-    else spots = item.baseSpots; // grön (8 platser)
-  } else {
-    // Variation även för lokaler, boende, privat bastu, boule & paket (0 = röd, 1–3 = gul, 4+ = grön)
-    if (seed === 0 || seed === 6) spots = 0; // röd (fullbokat)
-    else if (seed === 1 || seed === 5) spots = 1; // gul (1 plats/pass kvar)
-    else if (seed === 2) spots = 2; // gul (2 platser/pass kvar)
-    else if (seed === 7) spots = 3; // gul (3 platser/pass kvar)
-    else if (seed === 3 || seed === 8) spots = 4; // grön (4 platser/pass)
-    else spots = Math.max(5, item.baseSpots); // grön (5+ platser/pass)
-  }
-  spots = Math.max(0, spots - booked);
-
-  const slots = spots === 0
-    ? []
-    : ALL_TIME_SLOTS.filter((_, idx) => (dayNum + idx) % 4 !== 0);
-
-  // Enhetlig färgregel för allt: 0 = röd, 1–3 = gul, 4+ = grön
-  const status = spots === 0 ? 'red' : spots <= 3 ? 'yellow' : 'green';
-
-  return {
-    spots,
-    slots: slots.length > 0 ? slots : ['11.30–13.30', '14.00–16.00', '16.30–18.30', '19.00–21.00'],
-    status,
-    unlimited: false
-  };
+function getTodayIso() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-
-export default function BookingPage({ bookings, onSaveBooking }) {
+export default function BookingPage() {
   const { lang } = useLang();
   const isEn = lang === 'en';
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const lockedCatParam = searchParams.get('cat') || '';
-  const lockedItemParam = searchParams.get('item') || '';
+  const [step, setStep] = useState(1);
+  const rawCat = (searchParams.get('cat') || '').toLowerCase();
+  const rawItem = (searchParams.get('item') || '').toLowerCase();
 
-  const [step, setStep] = useState(1); // 1: Välj tillfälle, 2: Uppgifter, 3: Granska, 4: Bekräftelse
-  const [selectedCat, setSelectedCat] = useState(searchParams.get('cat') || '');
-  const [selectedItemId, setSelectedItemId] = useState(lockedItemParam);
-  const [viewYear, setViewYear] = useState(2026);
-  const [viewMonth, setViewMonth] = useState(11);
+    const resolveFromUrl = (catParam, itemParam) => {
+    const combined = `${catParam} ${itemParam}`;
+
+    // 1. Upplevelsepaket (kontrolleras i specifik ordning så att "kalas" och "romantisk" aldrig tas för "sot-tand")
+    if (combined.includes('kalas')) return { cat: 'paket', item: 'kalaset' };
+    if (combined.includes('romantisk')) return { cat: 'paket', item: 'romantisk' };
+    if (combined.includes('reset')) return { cat: 'paket', item: 'reset' };
+    if (combined.includes('sot-tand') || combined.includes('sottand') || catParam === 'paket') {
+      return { cat: 'paket', item: itemParam ? 'sot-tand' : '' };
+    }
+
+        // 2. Camping & tältplats (inget förvalt när man klickar "Välj datum" på Camping & Tältplats)
+    if (catParam === 'camping' && !itemParam) {
+      return { cat: 'camping', item: '' };
+    }
+    if (combined.includes('camping-glantan')) {
+      return { cat: 'camping', item: 'camping-glantan' };
+    }
+    if (combined.includes('talt-sanden') || combined.includes('taltplats')) {
+      return { cat: 'camping', item: 'talt-sanden' };
+    }
+    if (combined.includes('camping') || combined.includes('talt')) {
+      return { cat: 'camping', item: '' };
+    }
+
+    // 3. Stranden & havet (aktiviteter: Kajak, Cykel, Boule)
+    if (combined.includes('kajak') || combined.includes('sup')) return { cat: 'stranden', item: 'kajak-sup' };
+    if (combined.includes('cykel') || combined.includes('picknick')) return { cat: 'stranden', item: 'cykel-picknick' };
+    if (combined.includes('boule') || combined.includes('beachvolley')) return { cat: 'stranden', item: 'boule-beachvolley' };
+    if (catParam === 'stranden' || combined.includes('aktivitet')) {
+      return { cat: 'stranden', item: '' };
+    }
+
+    // 4. Boende & Gårdshuset (inget förvalt när man klickar "Boka gårdshuset / boende")
+    if (combined.includes('gardshus') || combined.includes('lagenhet') || combined.includes('boende') || catParam === 'boende') {
+      return { cat: 'boende', item: '' };
+    }
+
+    // 5. Lokaler & gård
+    if (combined.includes('paviljong')) return { cat: 'lokaler', item: 'paviljong' };
+    if (combined.includes('utekok')) return { cat: 'lokaler', item: 'utekok' };
+    if (combined.includes('restaurang') || combined.includes('kok')) return { cat: 'lokaler', item: '' };
+    if (combined.includes('studio') || combined.includes('yoga')) return { cat: 'lokaler', item: 'yogastudio' };
+    if (combined.includes('loge')) return { cat: 'lokaler', item: 'logen' };
+    if (catParam === 'lokaler') return { cat: 'lokaler', item: '' };
+
+
+    // 6. Bastu
+    if (catParam === 'bastutradgarden' || catParam === 'bastu' || combined.includes('bastu')) {
+      return {
+        cat: 'bastu',
+        item: combined.includes('privat') ? 'bastu-privat' : combined.includes('gemensam') ? 'bastu-gemensam' : ''
+      };
+    }
+
+    return { cat: catParam, item: itemParam };
+  };
+
+  const resolvedUrl = resolveFromUrl(rawCat, rawItem);
+
+  const [selectedCat, setSelectedCat] = useState(resolvedUrl.cat);
+  const [selectedItemId, setSelectedItemId] = useState(resolvedUrl.item);
+  const urlItem = ITEM_ALIASES[rawItem] || rawItem;
+
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
-  const [guests, setGuests] = useState(1);
+  const [guests, setGuests] = useState(2);
+  const [selectedExtras, setSelectedExtras] = useState(new Array(0));
+
+  const now = new Date();
+  const [calYear, setCalYear] = useState(now.getFullYear());
+  const [calMonth, setCalMonth] = useState(now.getMonth());
+
+  const [guestName, setGuestName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestNote, setGuestNote] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [notes, setNotes] = useState('');
-  const [confirmed, setConfirmed] = useState(null);
+  const [bookingRef, setBookingRef] = useState('');
 
-  useEffect(() => {
-    setSelectedCat(lockedCatParam);
-    setSelectedItemId(lockedItemParam);
-    setStep(1);
-    setConfirmed(null);
-  }, [lockedCatParam, lockedItemParam]);
+  const todayIso = useMemo(() => getTodayIso(), new Array(0));
+  const catObj = CATEGORIES.find((c) => c.key === selectedCat);
+  const availableItems = ITEMS_BY_CAT[selectedCat] || new Array(0);
+  const activeItem = availableItems.find((i) => i.id === selectedItemId) || null;
+  const availableExtras = BOOKING_EXTRAS[selectedCat] || new Array(0);
+  const availableTimes = TIME_SLOTS[selectedCat] || new Array(0);
+  const chosenExtras = availableExtras.filter((ex) => selectedExtras.includes(ex.id));
 
-  const currentCatObj = CATALOG.find((c) => c.catKey === selectedCat);
-  const currentItem = currentCatObj?.items.find((i) => i.id === selectedItemId) || null;
-  const dayAvail = selectedDate && currentItem ? getDayAvailability(selectedDate, currentItem, bookings) : null;
+  const baseTotal = activeItem ? (activeItem.perPerson ? activeItem.price * guests : activeItem.price) : 0;
+  const extrasTotal = chosenExtras.reduce((sum, ex) => sum + (ex.perPerson ? ex.price * guests : ex.price), 0);
+  const totalPrice = baseTotal + extrasTotal;
 
-  const maxAllowedGuests = currentItem
-    ? currentItem.unitType === 'person'
-      ? Math.max(1, Math.min(currentItem.maxGuests, dayAvail ? dayAvail.spots : currentItem.maxGuests))
-      : currentItem.maxGuests
-    : 8;
+  const canGoStep2 = Boolean(selectedCat && activeItem && selectedDate && selectedTime);
+  const canConfirm = Boolean(guestName.trim() && guestEmail.trim() && guestPhone.trim() && paymentMethod);
 
-  const totalPriceText = () => {
-    if (!currentItem) return '—';
-    if (currentItem.unitType === 'quote') return isEn ? 'Custom quote' : 'Offert / enligt överenskommelse';
-    if (currentItem.unitType === 'person') {
-      const sum = guests * currentItem.unitPrice;
-      return isEn
-        ? `${sum.toLocaleString('sv-SE')} SEK (${guests} × ${currentItem.unitPrice} SEK)`
-        : `${sum.toLocaleString('sv-SE')} kr (${guests} × ${currentItem.unitPrice} kr)`;
+  const handleSelectCategory = (catKey) => {
+  setSelectedCat(catKey);
+  setSelectedItemId('');
+  setSelectedDate('');
+  setSelectedTime('');
+  setSelectedExtras(new Array(0));
+};
+
+
+  const toggleExtra = (extraId) => {
+    setSelectedExtras((prev) =>
+      prev.includes(extraId) ? prev.filter((id) => id !== extraId) : [...prev, extraId]
+    );
+  };
+
+    const calendarDays = useMemo(() => {
+    const firstDay = new Date(calYear, calMonth, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const cells = new Array(0);
+    for (let i = 0; i < startOffset; i += 1) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const isPast = iso < todayIso;
+      let status = 'available';
+      let spotsLeft = 5 + (d % 5); // 5–9 platser kvar på gröna dagar
+      if (isPast) {
+        spotsLeft = 0;
+      } else if (d % 6 === 1) {
+        status = 'full';
+        spotsLeft = 0;
+      } else if (d % 5 === 0 || d % 7 === 1) {
+        status = 'few';
+        spotsLeft = (d % 3) + 1; // 1–3 platser kvar på gula dagar
+      }
+      cells.push({ day: d, iso, isPast, status, spotsLeft });
     }
-    return isEn ? `${currentItem.unitPrice.toLocaleString('sv-SE')} SEK` : `${currentItem.unitPrice.toLocaleString('sv-SE')} kr`;
-  };
+    return cells;
+  }, [calYear, calMonth, todayIso]);
 
-  const firstDayWeekday = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const calendarCells = [...Array(firstDayWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  const formatIsoDate = (day) => `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-  const canGoStep2 =
-    Boolean(currentItem) &&
-    Boolean(selectedDate) &&
-    dayAvail &&
-    dayAvail.spots > 0 &&
-    (!currentItem.hasTime || Boolean(selectedTime)) &&
-    guests >= 1;
-
-  const canGoStep3 =
-    Boolean(paymentMethod) &&
-    name.trim() !== '' &&
-    email.trim() !== '' &&
-    phone.trim() !== '';
-
-  const handleConfirmBooking = () => {
-    const created = onSaveBooking({
-      category: currentCatObj.catLabel.sv,
-      title: currentItem.name.sv,
-      date: selectedDate,
-      time: currentItem.hasTime ? selectedTime : 'Heldag / Dygn',
-      guests,
-      price: totalPriceText(),
-      name,
-      email,
-      phone,
-      notes: `${paymentMethod ? `[Betalning: ${paymentMethod}] ` : ''}${notes}`,
-      status: currentItem.unitType === 'quote' ? 'Ny intresseanmälan' : 'Bekräftad'
-    });
-    setConfirmed(created);
-    setStep(4);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const steps = [
-    { num: 1, label: isEn ? 'Choose date' : 'Välj tillfälle' },
-    { num: 2, label: isEn ? 'Details' : 'Uppgifter' },
-    { num: 3, label: isEn ? 'Review' : 'Granska' },
-    { num: 4, label: isEn ? 'Confirmation' : 'Bekräftelse' }
-  ];
-
-  const paymentOptions = isEn
-    ? ['Swish on arrival', 'Card on site', 'Invoice (Corporate)']
-    : ['Swish vid ankomst', 'Kortbetalning på plats', 'Faktura (Företag)'];
+  const selectedDayObj = calendarDays.find((c) => c && c.iso === selectedDate) || null;
+const handlePrevMonth = () => {
+if (calMonth === 0) { setCalYear((y) => y - 1); setCalMonth(11); }
+else { setCalMonth((m) => m - 1); }
+};
+const handleNextMonth = () => {
+if (calMonth === 11) { setCalYear((y) => y + 1); setCalMonth(0); }
+else { setCalMonth((m) => m + 1); }
+};
+const handleCompleteBooking = () => {
+if (!canConfirm || !activeItem) return;
+const ref = 'LOI-' + Math.floor(100000 + Math.random() * 900000);
+setBookingRef(ref);
+try {
+const raw = localStorage.getItem('loimos_bookings');
+const existing = raw ? JSON.parse(raw) : new Array(0);
+const record = {
+id: ref, category: selectedCat, item: activeItem.title.sv, date: selectedDate,
+time: selectedTime, guests, extras: chosenExtras.map((e) => e.title.sv),
+total: totalPrice, name: guestName.trim(), email: guestEmail.trim(),
+phone: guestPhone.trim(), note: guestNote.trim(), payment: paymentMethod,
+status: 'Bekräftad', createdAt: new Date().toISOString()
+};
+localStorage.setItem('loimos_bookings', JSON.stringify([record, ...existing]));
+} catch { /* ignore */ }
+setStep(4);
+window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
   return (
     <>
       <Navbar />
-      <main className="section">
+      <main className="section" style={{ minHeight: '75vh' }}>
         <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
-            <Link to="/" className="btn-outline" style={{ textDecoration: 'none' }}>
-              &larr; {isEn ? 'Back to home' : 'Tillbaka till huvudsidan'}
-            </Link>
-            {lockedCatParam && (
-              <button type="button" className="spot-pill" onClick={() => setSearchParams({})}>
-                {isEn ? 'Show all categories' : 'Visa alla kategorier'}
+          
+          <div style={{ maxWidth: 1040, margin: '0 auto 2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
+              <button type="button" className="btn-outline" onClick={() => navigate('/')}>
+                &larr; {isEn ? 'Back to home page' : 'Tillbaka till huvudsidan'}
               </button>
-            )}
-          </div>
-
-          <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-            <span className="section-eyebrow">{isEn ? 'Online Booking • Holmön' : 'Onlinebokning • Holmön'}</span>
-            <h1 className="section-title">
-              {lockedItemParam && currentItem
-                ? `${isEn ? 'Book' : 'Boka'}: ${currentItem.name[lang]}`
-                : (isEn ? 'Book your experience at Loimos' : 'Boka din upplevelse på Loimos')}
-            </h1>
-          </div>
-
-          {/* 4-STEGS INDIKATOR */}
-          <div className="stepper-wrap stepper-wrap-4" aria-label="Bokningssteg">
-            {steps.map((s, index) => (
-              <div key={s.num} style={{ display: 'contents' }}>
-                <div className={`stepper-step ${step === s.num ? 'active' : step > s.num ? 'done' : ''}`}>
-                  <div className="stepper-circle">{step > s.num || (step === 4 && s.num === 4) ? '✓' : s.num}</div>
-                  <span className="stepper-label">{s.label}</span>
-                </div>
-                {index < steps.length - 1 && (
-                  <div className={`stepper-line ${step > s.num ? 'done' : ''}`} />
-                )}
-              </div>
-            ))}
-          </div>
-
-          {step === 4 && confirmed ? (
-            <div className="card" style={{ maxWidth: 680, margin: '0 auto', padding: '2.25rem' }}>
-              <span className="status-badge confirmed" style={{ marginBottom: '0.85rem' }}>
-                {isEn ? 'Confirmed' : 'Bekräftad'} &bull; #{confirmed.id}
-              </span>
-              <h2 style={{ fontFamily: 'var(--serif)', color: 'var(--forest)', fontSize: '1.85rem', marginBottom: '0.65rem' }}>
-                {isEn ? `Thank you ${confirmed.name}!` : `Tack ${confirmed.name}!`}
-              </h2>
-              <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-                {isEn
-                  ? 'Your booking is now registered and visible in our staff system. A confirmation has been sent to your email.'
-                  : 'Din bokning är nu registrerad och syns direkt i vårt bokningssystem. En bekräftelse har skickats till din e-post.'}
-              </p>
-              <div className="summary-box">
-                <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Selection:' : 'Val:'}</strong> {confirmed.title}</p>
-                <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Date & Time:' : 'Datum & tid:'}</strong> {confirmed.date} &bull; {confirmed.time}</p>
-                <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Guests:' : 'Antal personer:'}</strong> {confirmed.guests} {isEn ? 'ppl' : 'pers'}</p>
-                <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Payment:' : 'Betalning:'}</strong> {paymentMethod}</p>
-                <p><strong>{isEn ? 'Total:' : 'Totalpris:'}</strong> {confirmed.price}</p>
-              </div>
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <Link to="/" className="btn-primary" style={{ textDecoration: 'none' }}>{isEn ? 'Back to home' : 'Tillbaka till startsidan'}</Link>
-                <button type="button" className="btn-outline" onClick={() => { setStep(1); setConfirmed(null); }}>
-                  {isEn ? 'Make another booking' : 'Gör en ny bokning'}
+              {selectedCat && step === 1 && (
+                <button type="button" className="btn-outline" onClick={() => handleSelectCategory('')}>
+                  {isEn ? 'Show all categories' : 'Visa alla kategorier'}
                 </button>
-              </div>
+              )}
             </div>
-          ) : (
-            <div className="booking-layout">
-              <div className="card booking-form-card">
-                {step === 1 && (
-                  <>
-                    {!lockedCatParam && (
-                      <div className="form-row">
-                        <label>{isEn ? 'Choose category *' : 'Välj kategori *'}</label>
-                        <div className="slot-pills">
-                          {CATALOG.map((cat) => (
-                            <button
-                              key={cat.catKey}
-                              type="button"
-                              className={`slot-pill ${selectedCat === cat.catKey ? 'active' : ''}`}
-                              onClick={() => {
-                                setSelectedCat(cat.catKey);
-                                setSelectedItemId(cat.items.length === 1 ? cat.items[0].id : '');
-                                setSelectedDate('');
-                                setSelectedTime('');
-                                setGuests(1);
+
+            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+              <span className="section-eyebrow">{isEn ? 'Online Booking • Holmön' : 'Onlinebokning • Holmön'}</span>
+              <h1 className="section-title" style={{ marginBottom: 0 }}>
+                {isEn ? 'Book your experience at Loimos' : 'Boka din upplevelse på Loimos'}
+              </h1>
+            </div>
+
+           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              {[
+                { num: 1, label: isEn ? 'Choose slot' : 'Välj tillfälle' },
+                { num: 2, label: isEn ? 'Details' : 'Uppgifter' },
+                { num: 3, label: isEn ? 'Review' : 'Granska' },
+                { num: 4, label: isEn ? 'Confirmation' : 'Bekräftelse' }
+              ].map((s, idx) => {
+                const isActive = step === s.num;
+                const isDone = step > s.num || (step === 4 && s.num === 4);
+                return (
+                  <div key={s.num} style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
+                      <div style={{
+                        width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontWeight: 700, fontSize: '0.88rem',
+                        background: isActive || isDone ? 'var(--forest)' : '#FFFFFF',
+                        color: isActive || isDone ? '#FFFFFF' : 'var(--forest)',
+                        border: isActive || isDone ? '2px solid var(--forest)' : '1.5px solid var(--border)'
+                      }}>
+                        {isDone ? '✓' : s.num}
+                      </div>
+                      <span style={{ fontSize: '0.78rem', fontWeight: isActive ? 700 : 500, color: isActive ? 'var(--forest)' : 'var(--text-muted)' }}>
+                        {s.label}
+                      </span>
+                    </div>
+                    {idx < 3 && <div style={{ width: 36, height: 1.5, background: isDone ? 'var(--forest)' : 'var(--border)', marginBottom: '1.1rem' }} />}
+                  </div>
+                );
+             })}
+            </div>
+          </div>
+
+          <div className="booking-layout" style={step === 4 ? { gridTemplateColumns: 'minmax(0, 680px)', justifyContent: 'center' } : undefined}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              {step === 1 && (
+                <>
+                  <div className="card">
+                    <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.35rem', color: 'var(--forest)', marginTop: 0 }}>
+                      {isEn ? '1. Choose category' : '1. Välj kategori'}
+                    </h2>
+                    <div className="booking-cat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '0.65rem' }}>
+                      {CATEGORIES.map((cat) => {
+                        const isSelected = selectedCat === cat.key;
+                        return (
+                          <button
+                            key={cat.key}
+                            type="button"
+                            className="cat-card"
+                            onClick={() => handleSelectCategory(cat.key)}
+                            style={{
+                              padding: '0.85rem 1rem', borderRadius: '12px',
+                              border: isSelected ? '2px solid var(--forest)' : '1px solid var(--border)',
+                              background: isSelected ? '#F3F7F4' : '#FFFFFF',
+                              color: isSelected ? 'var(--forest)' : 'var(--text-dark)',
+                              fontWeight: isSelected ? 700 : 600, fontSize: '0.92rem', textAlign: 'left', cursor: 'pointer'
+                            }}
+                          >
+                            {cat.title[lang]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {selectedCat && (
+                    <>
+                      <div className="card">
+                        <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.35rem', color: 'var(--forest)', marginTop: 0 }}>
+                          {isEn ? '2. Select option & date' : '2. Välj alternativ & datum'}
+                        </h2>
+
+                        <div className="booking-item-grid" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.65rem', marginBottom: '1.75rem' }}>
+                          {availableItems.map((item) => {
+                            const active = activeItem && activeItem.id === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className="item-card"
+                                onClick={() => setSelectedItemId(item.id)}
+                                style={{
+                                  padding: '0.9rem 1rem', borderRadius: '12px',
+                                  border: active ? '2px solid var(--forest)' : '1px solid var(--border)',
+                                  background: active ? '#F3F7F4' : '#FFFFFF', textAlign: 'left', cursor: 'pointer'
+                                }}
+                              >
+                                <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--forest)' }}>{item.title[lang]}</div>
+                                <div style={{ fontSize: '0.83rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>{item.meta[lang]}</div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div style={{ marginBottom: '1.75rem' }}>
+                          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--forest)', marginBottom: '0.45rem' }}>
+                            {isEn ? 'Number of guests' : 'Antal gäster'}
+                          </div>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.85rem', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.35rem 0.75rem' }}>
+                            <button type="button" onClick={() => setGuests((g) => Math.max(1, g - 1))} style={{ border: 'none', background: 'none', fontSize: '1.15rem', fontWeight: 700, cursor: 'pointer', padding: '0.1rem 0.45rem' }}>−</button>
+                            <span style={{ fontWeight: 700, minWidth: 24, textAlign: 'center' }}>{guests}</span>
+                            <button type="button" onClick={() => setGuests((g) => Math.min(20, g + 1))} style={{ border: 'none', background: 'none', fontSize: '1.15rem', fontWeight: 700, cursor: 'pointer', padding: '0.1rem 0.45rem' }}>+</button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+
+                                                    {/* Piller-bricka som tillhör kalendern och ändras efter valt datums färg */}
+                        <div style={{ marginBottom: '0.85rem' }}>
+                          {selectedDayObj ? (
+                            <span
+                              style={{
+                                display: 'inline-block',
+                                padding: '0.35rem 0.9rem',
+                                borderRadius: '999px',
+                                background: selectedDayObj.status === 'few' ? '#FEF3C7' : '#DCFCE7',
+                                color: selectedDayObj.status === 'few' ? '#92400E' : '#14532D',
+                                fontWeight: 700,
+                                fontSize: '0.84rem'
                               }}
                             >
-                              {cat.catLabel[lang]}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {currentCatObj && !lockedItemParam && (
-                      <div className="form-row">
-                        <label>{isEn ? 'Select place or package *' : 'Välj plats eller upplägg *'}</label>
-                                                <div className="sauna-mode-grid">
-                          {currentCatObj.items.map((item) => (
-                            <div
-                              key={item.id}
-                              className={`mode-card ${selectedItemId === item.id ? 'active' : ''}`}
-                              onClick={() => { setSelectedItemId(item.id); setSelectedTime(''); setGuests(1); }}
+                              {isEn
+                                ? `${selectedDayObj.spotsLeft} ${selectedDayObj.spotsLeft === 1 ? 'spot' : 'spots'} left`
+                                : `${selectedDayObj.spotsLeft} ${selectedDayObj.spotsLeft === 1 ? 'plats' : 'platser'} kvar`}
+                            </span>
+                          ) : (
+                            <span
+                              style={{
+                                display: 'inline-block',
+                                padding: '0.35rem 0.9rem',
+                                borderRadius: '999px',
+                                background: '#F3F4F6',
+                                color: '#4B5563',
+                                fontWeight: 600,
+                                fontSize: '0.82rem'
+                              }}
                             >
-                              <strong>{item.name[lang]}</strong>
-                              <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{item.desc[lang]}</p>
-                              <div style={{ fontWeight: 700, color: 'var(--copper)', fontSize: '0.9rem', marginTop: '0.4rem' }}>
-                                {item.unitPrice === 0
-                                  ? (isEn ? 'Custom quote' : 'Offert')
-                                  : `${item.unitPrice} ${isEn ? 'SEK' : 'kr'}${item.unitType === 'person' ? (isEn ? ' / person' : ' / pers') : ''}`}
-                              </div>
-                            </div>
-                          ))}
+                              {isEn ? 'Select a date in the calendar to see availability' : 'Välj datum i kalendern för att se antal platser'}
+                            </span>
+                          )}
                         </div>
-                      </div>
-                    )}
 
-                    {currentItem && (
-                      <>
-                        <div className="form-row">
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem', flexWrap: 'wrap', gap: '0.4rem' }}>
-                            <label style={{ marginBottom: 0 }}>{isEn ? 'Select date *' : 'Välj datum i kalendern *'}</label>
-                            {selectedDate && dayAvail && (
-                              <span className={`spots-badge ${dayAvail.status === 'yellow' ? 'low' : ''}`}>
-                                {dayAvail.unlimited
-                                  ? (isEn ? 'Plentiful spots available' : 'Gott om tältplatser lediga')
-                                  : dayAvail.spots === 0
-                                    ? (isEn ? 'Fully booked' : 'Fullbokat')
-                                    : (isEn ? `${dayAvail.spots} spots available` : `${dayAvail.spots} platser kvar`)}
-                              </span>
-                            )}
+                            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--forest)' }}>
+                              {isEn ? `${MONTHS_EN[calMonth]} ${calYear}` : `${MONTHS_SV[calMonth]} ${calYear}`}
+                            </span>
+                            <div style={{ display: 'flex', gap: '0.4rem' }}>
+                              <button type="button" className="btn-outline" style={{ padding: '0.3rem 0.7rem' }} onClick={handlePrevMonth}>←</button>
+                              <button type="button" className="btn-outline" style={{ padding: '0.3rem 0.7rem' }} onClick={handleNextMonth}>→</button>
+                            </div>
                           </div>
 
-                          <div className="cal-box">
-                            <div className="cal-header">
-                              <button type="button" className="spot-pill" onClick={() => { if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1); }}>&larr;</button>
-                              <strong style={{ color: 'var(--forest)' }}>{(isEn ? MONTHS_EN : MONTHS_SV)[viewMonth]} {viewYear}</strong>
-                              <button type="button" className="spot-pill" onClick={() => { if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1); }}>&rarr;</button>
-                            </div>
+                          <div className="cal-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '0.35rem', textAlign: 'center' }}>
+                            {(isEn ? WEEKDAYS_EN : WEEKDAYS_SV).map((wd) => (
+                              <div key={wd} className="cal-weekday" style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)', paddingBottom: '0.3rem' }}>{wd}</div>
+                            ))}
+                            {calendarDays.map((cell, idx) => {
+                              if (!cell) return <div key={`empty-${idx}`} />;
+                              const isPicked = selectedDate === cell.iso;
+                              const isFull = !cell.isPast && cell.status === 'full';
+                              const isDisabled = cell.isPast || isFull;
+                              const dotColor = cell.isPast ? 'transparent' : isFull ? '#EF4444' : cell.status === 'few' ? '#F59E0B' : '#16A34A';
+                              return (
+                                <button
+                                  key={cell.iso}
+                                  type="button"
+                                  className="cal-day-btn"
+                                  disabled={isDisabled}
+                                  onClick={() => setSelectedDate(cell.iso)}
+                                  style={{
+                                    padding: '0.45rem 0.2rem', borderRadius: '9px',
+                                    border: isPicked ? '2px solid var(--forest)' : isFull ? '1px solid #FCA5A5' : '1px solid var(--border)',
+                                    background: cell.isPast ? '#E5E7EB' : isFull ? '#FEE2E2' : isPicked ? 'var(--forest)' : '#FFFFFF',
+                                    color: cell.isPast ? '#9CA3AF' : isFull ? '#B91C1C' : isPicked ? '#FFFFFF' : 'var(--text-dark)',
+                                    fontWeight: isPicked ? 700 : 600, fontSize: '0.86rem',
+                                    cursor: isDisabled ? 'not-allowed' : 'pointer', opacity: cell.isPast ? 0.65 : 1,
+                                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem'
+                                  }}
+                                >
+                                  <span>{cell.day}</span>
+                                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: dotColor }} />
+                                </button>
+                              );
+                            })}
+                          </div>
 
-                            <div className="cal-grid">
-                              {(isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön']).map((d) => (
-                                <div key={d} className="cal-weekday">{d}</div>
-                              ))}
-                              {calendarCells.map((day, i) => {
-                                if (!day) return <div key={`empty-${i}`} />;
-                                const iso = formatIsoDate(day);
-                                const isPast = iso < '2026-12-10';
-                                const avail = getDayAvailability(iso, currentItem, bookings);
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.95rem', marginTop: '0.9rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#16A34A' }} />
+                              {isEn ? 'Plenty of spots' : 'Gott om platser'}
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F59E0B' }} />
+                              {isEn ? 'Few spots left (1–3)' : 'Få platser kvar (1–3)'}
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#EF4444' }} />
+                              {isEn ? 'Fully booked' : 'Fullbokat'}
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#9CA3AF' }} />
+                              {isEn ? 'Passed' : 'Passerat'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {selectedDate && availableTimes.length > 0 && (
+                          <div style={{ marginTop: '1.5rem' }}>
+                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--forest)', marginBottom: '0.55rem' }}>
+                              {isEn ? 'Suggested times' : 'Förslag på tider'}
+                            </div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                              {availableTimes.map((t) => {
+                                const activeTime = selectedTime === t;
                                 return (
                                   <button
-                                    key={iso}
+                                    key={t}
                                     type="button"
-                                    disabled={isPast || avail.spots === 0}
-                                    className={`cal-day ${selectedDate === iso ? 'active' : ''}`}
-                                    onClick={() => { setSelectedDate(iso); setSelectedTime(''); setGuests(1); }}
+                                    onClick={() => setSelectedTime(t)}
+                                    style={{
+                                      padding: '0.5rem 0.9rem', borderRadius: '10px',
+                                      border: activeTime ? '2px solid var(--forest)' : '1px solid var(--border)',
+                                      background: activeTime ? '#F3F7F4' : '#FFFFFF',
+                                      color: activeTime ? 'var(--forest)' : 'var(--text-dark)',
+                                      fontWeight: activeTime ? 700 : 500, fontSize: '0.86rem', cursor: 'pointer'
+                                    }}
                                   >
-                                    <span>{day}</span>
-                                    {!isPast && <span className={`cal-dot ${avail.status}`} />}
+                                    {t}
                                   </button>
                                 );
                               })}
                             </div>
-
-                            <div className="cal-legend">
-                              <span><i className="cal-dot green" /> {isEn ? 'Good availability' : 'Gott om platser'}</span>
-                              <span><i className="cal-dot yellow" /> {isEn ? 'Few spots left (1–3)' : 'Få platser kvar (1–3)'}</span>
-                              <span><i className="cal-dot red" /> {isEn ? 'Fully booked' : 'Fullbokat'}</span>
-                            </div>
-
-                          </div>
-                        </div>
-
-                        {currentItem.hasTime && selectedDate && dayAvail && dayAvail.spots > 0 && (
-                          <div className="form-row">
-                            <label>{isEn ? 'Select available time *' : 'Välj tillgänglig tid *'}</label>
-                            <div className="slot-pills">
-                              {dayAvail.slots.map((slot) => (
-                                <button
-                                  key={slot}
-                                  type="button"
-                                  className={`slot-pill ${selectedTime === slot ? 'active' : ''}`}
-                                  onClick={() => setSelectedTime(slot)}
-                                >
-                                  {slot}
-                                </button>
-                              ))}
-                            </div>
                           </div>
                         )}
 
-                        <div className="form-row">
-                          <label>{isEn ? 'Number of guests *' : 'Antal personer *'}</label>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                            <div className="counter-box">
-                              <button
-                                type="button"
-                                className="counter-btn"
-                                disabled={guests <= 1}
-                                onClick={() => setGuests((g) => Math.max(1, g - 1))}
-                              >
-                                &minus;
-                              </button>
-                              <span className="counter-val">{guests}</span>
-                              <button
-                                type="button"
-                                className="counter-btn"
-                                disabled={guests >= maxAllowedGuests}
-                                onClick={() => setGuests((g) => Math.min(maxAllowedGuests, g + 1))}
-                              >
-                                +
-                              </button>
+                        {availableExtras.length > 0 && (
+                          <div style={{ marginTop: '2.25rem', paddingTop: '1.75rem', borderTop: '1px solid var(--border)' }}>
+                            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--forest)', marginBottom: '0.75rem' }}>
+                              {isEn ? '3. Optional extras for your visit' : '3. Valfria tillval för ditt besök'}
                             </div>
-                            <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                              {dayAvail?.unlimited
-                                ? (isEn ? 'No strict limit on tent pitches' : 'Gott om plats på strandängen')
-                                : (isEn ? `Max ${maxAllowedGuests} guests for this selection` : `Max ${maxAllowedGuests} personer för detta val`)}
-                            </span>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                              {availableExtras.map((ex) => {
+                                const checked = selectedExtras.includes(ex.id);
+                                const linePrice = ex.perPerson ? ex.price * guests : ex.price;
+                                return (
+                                  <div
+                                    key={ex.id}
+                                    onClick={() => toggleExtra(ex.id)}
+                                    style={{
+                                      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem',
+                                      padding: '0.7rem 0.9rem', borderRadius: '10px',
+                                      border: checked ? '1.5px solid var(--forest)' : '1px solid var(--border)',
+                                      background: checked ? '#F3F7F4' : '#FFFFFF', cursor: 'pointer'
+                                    }}
+                                  >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                                      <input type="checkbox" checked={checked} readOnly style={{ width: 'auto', margin: 0 }} />
+                                      <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-dark)' }}>{ex.title[lang]}</span>
+                                    </div>
+                                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--forest)', whiteSpace: 'nowrap' }}>
+                                      +{linePrice} kr {ex.perPerson ? (isEn ? `(${guests} pp)` : `(${guests} pers)`) : ''}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-
-                {step === 2 && (
-                  <>
-                    <div className="form-row">
-                      <label>{isEn ? 'Choose payment option *' : 'Välj betalningsalternativ *'}</label>
-                      <div className="payment-btn-grid">
-                        {paymentOptions.map((pm) => {
-                          const isSelected = paymentMethod === pm;
-                          return (
-                            <button
-                              key={pm}
-                              type="button"
-                              className={`payment-choice-btn ${isSelected ? 'active' : ''}`}
-                              onClick={() => setPaymentMethod(pm)}
-                            >
-                              {isSelected ? '✓ ' : ''}{pm}
-                            </button>
-                          );
-                        })}
+                        )}
                       </div>
-                    </div>
 
-                    <div className="form-row">
-                      <label>{isEn ? 'Full name / Contact person *' : 'Namn / Kontaktperson *'}</label>
-                      <input
-                        type="text"
-                        placeholder={isEn ? 'First and last name' : 'För- och efternamn'}
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="form-grid-2">
-                      <div className="form-row">
-                        <label>{isEn ? 'Email *' : 'E-post *'}</label>
-                        <input
-                          type="email"
-                          placeholder={isEn ? 'name@example.com' : 'namn@exempel.se'}
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="form-row">
-                        <label>{isEn ? 'Mobile phone *' : 'Mobilnummer *'}</label>
-                        <input
-                          type="tel"
-                          placeholder="+46 70-123 45 67"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-row">
-                      <label>{isEn ? 'Additional notes (optional)' : 'Övriga önskemål (valfritt)'}</label>
-                      <textarea
-                        rows="2"
-                        placeholder={isEn ? 'Allergies, ferry arrival time, firewood...' : 'Allergier, färjetid, extra ved...'}
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                      />
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                      <button type="button" className="btn-outline" style={{ flex: 1 }} onClick={() => setStep(1)}>
-                        &larr; {isEn ? 'Back' : 'Tillbaka'}
-                      </button>
                       <button
                         type="button"
                         className="btn-primary"
-                        style={{ flex: 2, opacity: canGoStep3 ? 1 : 0.5 }}
-                        disabled={!canGoStep3}
-                        onClick={() => { setStep(3); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                        style={{ width: '100%', padding: '0.95rem', opacity: canGoStep2 ? 1 : 0.5 }}
+                        disabled={!canGoStep2}
+                        onClick={() => { setStep(2); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                       >
-                        {isEn ? 'Review booking →' : 'Granska bokning →'}
+                        {isEn ? 'Continue to details →' : 'Vidare till uppgifter →'}
                       </button>
+                    </>
+                  )}
+                </>
+              )}
+              {step === 2 && (
+                <div className="card">
+                  <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.35rem', color: 'var(--forest)', marginTop: 0 }}>
+                    {isEn ? 'Your contact details' : 'Dina kontaktuppgifter'}
+                  </h2>
+                  <div className="form-row">
+                    <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.3rem' }}>{isEn ? 'Full name *' : 'För- och efternamn *'}</div>
+                    <input type="text" value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder={isEn ? 'First and last name' : 'För- och efternamn'} />
+                  </div>
+                  <div className="form-grid-2">
+                    <div className="form-row">
+                      <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.3rem' }}>{isEn ? 'Email *' : 'E-postadress *'}</div>
+                      <input type="email" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} placeholder="namn@exempel.se" />
                     </div>
-                  </>
-                )}
-
-                {step === 3 && (
-                  <>
-                    <h3 style={{ fontFamily: 'var(--serif)', color: 'var(--forest)', fontSize: '1.45rem', marginBottom: '0.5rem' }}>
-                      {isEn ? 'Review your booking' : 'Granska din bokning'}
-                    </h3>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.93rem', marginBottom: '1.15rem' }}>
-                      {isEn ? 'Please verify that all details are correct before completing.' : 'Kontrollera att allt stämmer innan du slutför bokningen.'}
-                    </p>
-
-                    <div className="summary-box">
-                      <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Selection:' : 'Val:'}</strong> {currentItem?.name[lang]}</p>
-                      <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Date:' : 'Datum:'}</strong> {selectedDate}</p>
-                      {currentItem?.hasTime && <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Time:' : 'Tid:'}</strong> {selectedTime}</p>}
-                      <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Guests:' : 'Antal:'}</strong> {guests} {isEn ? 'ppl' : 'pers'}</p>
-                      <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Payment:' : 'Betalning:'}</strong> {paymentMethod}</p>
-                      <p style={{ marginBottom: '0.35rem' }}><strong>{isEn ? 'Contact:' : 'Kontakt:'}</strong> {name} ({email}, {phone})</p>
-                      {notes && <p><strong>{isEn ? 'Notes:' : 'Önskemål:'}</strong> {notes}</p>}
+                    <div className="form-row">
+                      <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.3rem' }}>{isEn ? 'Mobile phone *' : 'Mobilnummer *'}</div>
+                      <input type="tel" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} placeholder="070-123 45 67" />
                     </div>
-
-                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                      <button type="button" className="btn-outline" style={{ flex: 1 }} onClick={() => setStep(2)}>
-                        &larr; {isEn ? 'Edit details' : 'Ändra uppgifter'}
-                      </button>
-                      <button type="button" className="btn-primary" style={{ flex: 2 }} onClick={handleConfirmBooking}>
-                        {isEn ? 'Complete booking ✓' : 'Slutför bokning ✓'}
-                      </button>
+                  </div>
+                  <div className="form-row">
+                    <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.3rem' }}>{isEn ? 'Notes or dietary preferences' : 'Önskemål eller allergier (valfritt)'}</div>
+                    <textarea rows="3" value={guestNote} onChange={(e) => setGuestNote(e.target.value)} placeholder={isEn ? 'Arrival ferry time, allergies, etc.' : 'T.ex. vilken färja ni tar eller specialkost...'} />
+                  </div>
+                  <div className="form-row">
+                    <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.45rem' }}>{isEn ? 'Payment method' : 'Betalsätt'}</div>
+                  <div className="payment-btn-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.5rem' }}>
+                      {[
+                        { id: 'swish', label: 'Swish' },
+                        { id: 'card', label: isEn ? 'Card' : 'Kortbetalning' },
+                        { id: 'onsite', label: isEn ? 'Pay on arrival' : 'Betala på plats' },
+                        { id: 'invoice', label: isEn ? 'Invoice (Company)' : 'Faktura (Företag)' }
+                      ].map((pm) => (
+                        <button
+                          key={pm.id}
+                          type="button"
+                          onClick={() => setPaymentMethod(pm.id)}
+                          style={{
+                            padding: '0.65rem 0.75rem',
+                            borderRadius: '10px',
+                            border: paymentMethod === pm.id ? '2px solid var(--forest)' : '1px solid var(--border)',
+                            background: paymentMethod === pm.id ? '#F3F7F4' : '#FFFFFF',
+                            color: paymentMethod === pm.id ? 'var(--forest)' : 'var(--text-dark)',
+                            fontWeight: paymentMethod === pm.id ? 700 : 500,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {pm.label}
+                        </button>
+                      ))}
                     </div>
-                  </>
-                )}
-              </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn-outline" onClick={() => setStep(1)}>← {isEn ? 'Back' : 'Tillbaka'}</button>
+                    <button type="button" className="btn-primary" style={{ flex: 1, opacity: canConfirm ? 1 : 0.5 }} disabled={!canConfirm} onClick={() => { setStep(3); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                      {isEn ? 'Review booking →' : 'Granska bokning →'}
+                    </button>
+                  </div>
+                </div>
+              )}
 
-              <aside className="booking-summary-sticky">
-                <span className="section-eyebrow">{isEn ? 'Summary' : 'Bokningsöversikt'}</span>
-                <h3 style={{ fontFamily: 'var(--serif)', color: 'var(--forest)', fontSize: '1.45rem', marginBottom: '1rem' }}>
+              {step === 3 && (
+                <div className="card">
+                  <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.35rem', color: 'var(--forest)', marginTop: 0 }}>
+                    {isEn ? 'Review your details' : 'Granska dina uppgifter'}
+                  </h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.92rem', marginBottom: '1.25rem' }}>
+                    <div><strong>{isEn ? 'Name:' : 'Namn:'}</strong> {guestName}</div>
+                    <div><strong>{isEn ? 'Email:' : 'E-post:'}</strong> {guestEmail}</div>
+                    <div><strong>{isEn ? 'Phone:' : 'Telefon:'}</strong> {guestPhone}</div>
+                    {guestNote && <div><strong>{isEn ? 'Note:' : 'Meddelande:'}</strong> {guestNote}</div>}
+                  </div>
+                  <div>
+                    <strong>{isEn ? 'Payment:' : 'Betalsätt:'}</strong>{' '}
+                    {paymentMethod === 'swish' ? 'Swish' : paymentMethod === 'card' ? (isEn ? 'Card' : 'Kortbetalning') : paymentMethod === 'invoice' ? (isEn ? 'Invoice (Company)' : 'Faktura (Företag)') : (isEn ? 'Pay on arrival' : 'Betala på plats')}
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn-outline" onClick={() => setStep(2)}>← {isEn ? 'Edit details' : 'Ändra uppgifter'}</button>
+                    <button type="button" className="btn-primary" style={{ flex: 1 }} onClick={handleCompleteBooking}>
+                      {isEn ? 'Confirm booking ✓' : 'Slutför bokning ✓'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {step === 4 && (
+                <div className="card">
+                  {/* Grön statusremsa högst upp */}
+                  <div
+                    style={{
+                      background: '#DCFCE7',
+                      color: '#14532D',
+                      padding: '0.45rem 0.9rem',
+                      borderRadius: '999px',
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      marginBottom: '1.1rem'
+                    }}
+                  >
+                    {isEn ? `Confirmed • #${bookingRef}` : `Bekräftad • #${bookingRef}`}
+                  </div>
+
+                  <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.75rem', color: 'var(--forest)', marginTop: 0, marginBottom: '0.6rem' }}>
+                    {isEn ? `Thank you ${guestName}!` : `Tack ${guestName}!`}
+                  </h2>
+
+                  <p style={{ color: 'var(--text-muted)', lineHeight: 1.6, marginTop: 0, marginBottom: '1.35rem' }}>
+                    {isEn
+                      ? `Your booking is now registered and visible directly in our booking system. A confirmation has been sent to ${guestEmail}.`
+                      : `Din bokning är nu registrerad och syns direkt i vårt bokningssystem. En bekräftelse har skickats till ${guestEmail}.`}
+                  </p>
+
+                  {/* Grå sammanfattningsruta med alla uppgifter från bokningsöversikten */}
+                  <div
+                    style={{
+                      background: '#F3F4F6',
+                      border: '1px solid #D1D5DB',
+                      borderRadius: '12px',
+                      padding: '1.15rem 1.25rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.5rem',
+                      fontSize: '0.94rem',
+                      color: 'var(--text-dark)',
+                      marginBottom: '1.5rem'
+                    }}
+                  >
+                    <div>
+                      <strong>{isEn ? 'Category:' : 'Kategori:'}</strong> {catObj ? catObj.title[lang] : ''}
+                    </div>
+                    {activeItem && (
+                      <div>
+                        <strong>{isEn ? 'Selection:' : 'Val:'}</strong> {activeItem.title[lang]}
+                      </div>
+                    )}
+                    <div>
+                      <strong>{isEn ? 'Date:' : 'Datum:'}</strong> {selectedDate}
+                    </div>
+                    {selectedTime && (
+                      <div>
+                        <strong>{isEn ? 'Time:' : 'Tid:'}</strong> {selectedTime}
+                      </div>
+                    )}
+                    <div>
+                      <strong>{isEn ? 'Guests:' : 'Antal gäster:'}</strong> {guests} {isEn ? 'guests' : 'pers'}
+                    </div>
+                    {chosenExtras.length > 0 && (
+                      <div>
+                        <strong>{isEn ? 'Extras:' : 'Tillval:'}</strong>{' '}
+                        {chosenExtras.map((ex) => ex.title[lang]).join(', ')}
+                      </div>
+                    )}
+                    <div>
+                      <strong>{isEn ? 'Payment:' : 'Betalning:'}</strong>{' '}
+                      {paymentMethod === 'swish'
+                        ? (isEn ? 'Swish on arrival' : 'Swish vid ankomst')
+                        : paymentMethod === 'card'
+                          ? (isEn ? 'Card on arrival' : 'Kortbetalning vid ankomst')
+                          : paymentMethod === 'invoice'
+                            ? (isEn ? 'Invoice (Company)' : 'Faktura (Företag)')
+                            : (isEn ? 'Pay on arrival' : 'Betala på plats')}
+                    </div>
+                    <div style={{ marginTop: '0.2rem' }}>
+                      <strong>{isEn ? 'Total:' : 'Totalt:'}</strong> {totalPrice} kr
+                    </div>
+                  </div>
+
+                  {/* Knappar längst ner */}
+                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn-primary" onClick={() => navigate('/')}>
+                      {isEn ? 'Return to home page' : 'Tillbaka till startsidan'}
+                    </button>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => {
+                      setStep(1);
+                      setSelectedCat('');
+                      setSelectedItemId('');
+                      setSelectedDate('');
+                      setSelectedTime('');
+                      setSelectedExtras(new Array(0));
+                      setPaymentMethod('');
+                      setGuestName('');
+                      setGuestEmail('');
+                      setGuestPhone('');
+                      setGuestNote('');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  >
+                    {isEn ? 'Make a new booking' : 'Gör en ny bokning'}
+                  </button>
+
+                  </div>
+                </div>
+              )}
+
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', position: 'sticky', top: '95px', alignSelf: 'start' }}>
+              <aside className="card booking-summary-card">
+                <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.35rem', color: 'var(--forest)', marginTop: 0 }}>
                   {isEn ? 'Your booking summary' : 'Din bokningssammanfattning'}
-                </h3>
+                </h2>
+                {!selectedCat ? (
+                  <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', margin: 0 }}>
+                    {isEn ? 'Select a category on the left to start building your visit.' : 'Välj en kategori till vänster för att påbörja din bokning.'}
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', fontSize: '0.92rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Category:' : 'Kategori:'}</span>
+                      <strong style={{ color: 'var(--forest)', textAlign: 'right' }}>{catObj ? catObj.title[lang] : ''}</strong>
+                    </div>
+                    {activeItem && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Selection:' : 'Val:'}</span>
+                        <strong style={{ color: 'var(--text-dark)', textAlign: 'right' }}>{activeItem.title[lang]}</strong>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Date:' : 'Datum:'}</span>
+                      <strong style={{ color: selectedDate ? 'var(--text-dark)' : 'var(--copper)' }}>
+                        {selectedDate || (isEn ? 'Not selected yet' : 'Välj datum i kalendern')}
+                      </strong>
+                    </div>
+                    {selectedTime && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Time:' : 'Tid:'}</span>
+                        <strong>{selectedTime}</strong>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>{isEn ? 'Guests:' : 'Antal gäster:'}</span>
+                      <strong>{guests} {isEn ? 'guests' : 'pers'}</strong>
+                    </div>
 
-                <div className="summary-box" style={{ marginTop: 0 }}>
-                  <p style={{ marginBottom: '0.4rem' }}><strong>{isEn ? 'Category:' : 'Kategori:'}</strong> {currentCatObj ? currentCatObj.catLabel[lang] : '—'}</p>
-                  <p style={{ marginBottom: '0.4rem' }}><strong>{isEn ? 'Selection:' : 'Val:'}</strong> {currentItem ? currentItem.name[lang] : '—'}</p>
-                  <p style={{ marginBottom: '0.4rem' }}><strong>{isEn ? 'Date:' : 'Datum:'}</strong> {selectedDate || '—'}</p>
-                  {currentItem?.hasTime && <p style={{ marginBottom: '0.4rem' }}><strong>{isEn ? 'Time:' : 'Tid:'}</strong> {selectedTime || '—'}</p>}
-                  <p style={{ marginBottom: '0.4rem' }}><strong>{isEn ? 'Guests:' : 'Antal:'}</strong> {guests > 0 ? `${guests} ${isEn ? 'ppl' : 'pers'}` : '—'}</p>
-                  <p style={{ marginBottom: '0.4rem' }}><strong>{isEn ? 'Payment:' : 'Betalning:'}</strong> {paymentMethod || '—'}</p>
-                  <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '0.65rem 0' }} />
-                  <p style={{ fontSize: '1.08rem', color: 'var(--copper)', fontWeight: 700 }}>
-                    {isEn ? 'Total:' : 'Totalpris:'} {totalPriceText()}
-                  </p>
-                </div>
+                    {chosenExtras.length > 0 && (
+                      <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.75rem', marginTop: '0.35rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                        <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)' }}>
+                          {isEn ? 'Selected extras' : 'Valda tillval'}
+                        </div>
+                        {chosenExtras.map((ex) => {
+                          const linePrice = ex.perPerson ? ex.price * guests : ex.price;
+                          return (
+                            <div key={ex.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem', color: 'var(--text-dark)' }}>
+                              <span>+ {ex.title[lang]}</span>
+                              <span style={{ fontWeight: 600 }}>{linePrice} kr</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-                  <p style={{ marginBottom: '0.75rem' }}>
-                    <strong style={{ color: 'var(--forest)' }}>{isEn ? 'How payment works:' : 'Så fungerar betalningen:'}</strong><br />
-                    {isEn
-                      ? 'No money is charged online today. You pay smoothly via Swish or card upon arrival at Loimos, or by invoice for companies.'
-                      : 'Ingen dragning sker online idag. Du betalar smidigt med Swish eller kort vid ankomst till Loimos, eller mot faktura för företag.'}
-                  </p>
-                  <p>
-                    <strong style={{ color: 'var(--forest)' }}>{isEn ? 'Cancellation policy:' : 'Avbokningsvillkor:'}</strong><br />
-                    {isEn
-                      ? 'Free cancellation up to 48 hours before arrival. For whole-venue bookings and corporate packages, free cancellation applies up to 14 days in advance.'
-                      : 'Fri avbokning fram till 48 timmar före ankomst. Vid bokning av hela Loimos eller större företagspaket gäller fri avbokning fram till 14 dagar före.'}
-                  </p>
-                </div>
+                    <div style={{ borderTop: '1.5px solid var(--border)', paddingTop: '0.85rem', marginTop: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                      <span style={{ fontWeight: 700, color: 'var(--forest)' }}>{isEn ? 'Total:' : 'Totalt:'}</span>
+                      <span style={{ fontFamily: 'var(--serif)', fontSize: '1.5rem', fontWeight: 700, color: 'var(--forest)' }}>{totalPrice} kr</span>
+                    </div>
+                  </div>
+                )}
               </aside>
 
-            {selectedCat && (
-                <button
-                  type="button"
-                  className="btn-primary"
-                  style={{ width: '100%', opacity: canGoStep2 ? 1 : 0.5 }}
-                  disabled={!canGoStep2}
-                  onClick={() => { setStep(2); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                >
-                  {isEn ? 'Continue to details →' : 'Vidare till uppgifter →'}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </main>
+              <div className="card" style={{ fontSize: '0.88rem', lineHeight: 1.6 }}>
+                <div style={{ fontWeight: 700, color: 'var(--forest)', marginBottom: '0.25rem' }}>
+                  {isEn ? 'How payment works:' : 'Så fungerar betalningen:'}
+                </div>
+                <p style={{ color: 'var(--text-muted)', marginTop: 0, marginBottom: '1rem' }}>
+                  {isEn
+                    ? 'No charge is made online today. You pay easily with Swish or card upon arrival at Loimos, or by invoice for companies.'
+                    : 'Ingen dragning sker online idag. Du betalar smidigt med Swish eller kort vid ankomst till Loimos, eller mot faktura för företag.'}
+                </p>
+                <div style={{ fontWeight: 700, color: 'var(--forest)', marginBottom: '0.25rem' }}>
+                  {isEn ? 'Cancellation policy:' : 'Avbokningsvillkor:'}
+                </div>
+                <p style={{ color: 'var(--text-muted)', margin: 0 }}>
+                  {isEn
+                    ? 'Free cancellation up to 48 hours before arrival. When booking all of Loimos or larger corporate packages, free cancellation applies up to 14 days prior.'
+                    : 'Fri avbokning fram till 48 timmar före ankomst. Vid bokning av hela Loimos eller större företagspaket gäller fri avbokning fram till 14 dagar före.'}
+                </p>
+              </div>
 
+                {step < 4 && (
+                  <div className="booking-sticky-col">
+                    
+                  </div>
+                )}
+          </div>
+        </div>
+      </div>
+      </main>
       <Footer />
+      <FerryDrawer selectedTime={selectedTime} />
+      <ChatWidget />
     </>
   );
 }

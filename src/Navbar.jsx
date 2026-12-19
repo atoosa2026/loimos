@@ -32,6 +32,13 @@ export default function Navbar({ onOpenBooking }) {
   };
 
   return (
+    <>
+      <div className="opening-banner" role="region" aria-label={isEn ? 'Opening information' : 'Öppningsinformation'}>
+        {isEn
+          ? 'Loimos Sauna Garden opens on Holmön in August 2027 • Advance bookings & inquiries are open'
+          : 'Loimos Bastuträdgård slår upp portarna på Holmön i augusti 2027 • Förhandsbokning & förfrågningar är öppna'}
+      </div>
+    
     <header className="site-header" ref={navRef}>
       <div className="header-inner">
         <Link to="/" className="brand" onClick={handleHomeClick}>
@@ -141,7 +148,6 @@ export default function Navbar({ onOpenBooking }) {
          )}
           </li>
 
-          <li><Link to="/admin" className="admin-pill" onClick={closeAll}>Admin</Link></li>
            <li>
             <Link to="/boka" className="btn-primary" style={{ textDecoration: 'none', color: '#FFFFFF' }} onClick={closeAll}>
               {isEn ? 'Book' : 'Boka'}
@@ -156,5 +162,6 @@ export default function Navbar({ onOpenBooking }) {
         </ul>
       </div>
     </header>
+    </>
   );
 }

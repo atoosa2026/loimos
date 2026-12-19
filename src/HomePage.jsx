@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import FerryDrawer from './FerryDrawer';
 import DetailModal from './DetailModal';
 import { useLang } from './LanguageContext';
 import {
@@ -13,7 +14,6 @@ import {
   ArchipelagoCliffSketch,
   AuroraMountainSketch
 } from './NordicDecor';
-
 
 const FARM_SPOTS = [
   {
@@ -400,7 +400,7 @@ export default function HomePage({ onOpenBooking, events }) {
                       {isEn ? 'Read more' : 'Läs mer'}
                     </button>
                     <Link to="/boka?cat=bastu&item=bastu-gemensam" className="btn-primary" style={{ textDecoration: 'none' }}>
-                      {isEn ? 'Choose time →' : 'Välj tid →'}
+                      {isEn ? 'Choose time → /boka?cat=bastu&item=bastu-gemensam' : 'Välj tid →'} 
                     </Link>
                   </div>
 
@@ -420,7 +420,7 @@ export default function HomePage({ onOpenBooking, events }) {
                       {isEn ? 'Read more' : 'Läs mer'}
                     </button>
                     <Link to="/boka?cat=bastu&item=bastu-privat" className="btn-primary" style={{ textDecoration: 'none' }}>
-                      {isEn ? 'Choose time →' : 'Välj tid →'}
+                      {isEn ? 'Choose time → /boka?cat=bastu&item=bastu-privat' : 'Välj tid →'}
                     </Link>
                   </div>
 
@@ -446,6 +446,7 @@ export default function HomePage({ onOpenBooking, events }) {
                     <img src="/images/karta.jpeg" alt="Farm sketch" style={{ width: '100%', borderRadius: 10 }} />
                   ) : (
                     <svg viewBox="0 0 900 600" style={{ width: '100%', display: 'block', borderRadius: 12 }}>
+                      
                       {/* Bakgrund: gräs & skogsglänta */}
                       <rect width="900" height="600" fill="#E3ECDC" />
 
@@ -902,7 +903,7 @@ export default function HomePage({ onOpenBooking, events }) {
                         <button type="button" className="btn-outline" onClick={() => setDetailModalKey(currentKey)}>
                           {isEn ? 'Read more' : 'Läs mer'}
                         </button>
-                        <Link to={`/boka?cat=paket&item=${currentKey}`} className="btn-primary" style={{ textDecoration: 'none' }}>
+                        <Link to={`/boka?cat=paket&item=sot-tand${currentKey}`} className="btn-primary" style={{ textDecoration: 'none' }}>
                           {isEn ? 'View & book' : 'Se paketet & boka'}
                         </Link>
                       </div>
@@ -919,7 +920,7 @@ export default function HomePage({ onOpenBooking, events }) {
           <LingonberrySketch style={{ bottom: '20px', right: '1px' }} />
           <div className="container">
             <span className="section-eyebrow">{isEn ? 'Camping, Stay & Venues' : 'Camping, Boende & Lokaler'}</span>
-            <h2 className="section-title">{isEn ? 'Available at the farm today' : 'Det här finns på gården i dag'}</h2>
+            <h2 className="section-title">{isEn ? 'Available at the farm today' : 'Loimos – en plats med oförglömliga upplevelser'}</h2>
             <p className="section-lead">
               {isEn ? 'Pitch a tent by the beach, rent the yoga & dance studio, the barn, or the apartment.' : 'Tälta nära stranden, hyr yoga- och dansstudion, logen eller lägenheten.'}
             </p>
@@ -938,7 +939,7 @@ export default function HomePage({ onOpenBooking, events }) {
                       {isEn ? 'Read more' : 'Läs mer'}
                     </button>
                     <Link to="/boka?cat=stranden&item=camping-strand" className="btn-primary" style={{ textDecoration: 'none' }}>
-                      {isEn ? 'Choose dates' : 'Välj datum'}
+                      {isEn ? 'Choose dates /boka?cat=stranden&item=talt-sanden' : 'Välj datum'}
                     </Link>
                   </div>
                 </div>
@@ -957,7 +958,7 @@ export default function HomePage({ onOpenBooking, events }) {
                         {isEn ? 'Read more' : 'Läs mer'}
                       </button>
                       <Link to="/boka?cat=lokaler&item=lokal-studio" className="btn-secondary" style={{ textDecoration: 'none' }}>
-                        {isEn ? 'Book studio' : 'Boka studio'}
+                        {isEn ? 'Book studio /boka?cat=lokaler&item=yogastudio' : 'Boka studio'}
                        </Link>
                     </div>  
                   </div>
@@ -976,7 +977,7 @@ export default function HomePage({ onOpenBooking, events }) {
                         {isEn ? 'Read more' : 'Läs mer'}
                       </button>
                       <Link to="/boka?cat=lokaler&item=lokal-loge" className="btn-secondary" style={{ textDecoration: 'none' }}>
-                        {isEn ? 'Book the barn' : 'Boka logen'}
+                        {isEn ? 'Book the barn /boka?cat=lokaler&item=logen' : 'Boka logen'}
                       </Link>
                     </div>
                   </div>
@@ -994,8 +995,8 @@ export default function HomePage({ onOpenBooking, events }) {
                       <button type="button" className="btn-outline" onClick={() => setDetailModalKey('gard-kok')}>
                         {isEn ? 'Read more' : 'Läs mer'}
                       </button>
-                      <Link to="/boka?cat=gardshuset&item=lokal-kok" className="btn-secondary" style={{ textDecoration: 'none' }}>
-                        {isEn ? 'Book kitchen' : 'Boka kök'}
+                      <Link to="/boka?cat=lokaler" className="btn-secondary" style={{ textDecoration: 'none' }}>
+                        {isEn ? 'Book kitchen /boka?cat=lokaler&item=utekok' : 'Boka kök'}
                       </Link>
                     </div>
                 </div>
@@ -1014,7 +1015,7 @@ export default function HomePage({ onOpenBooking, events }) {
                         {isEn ? 'Read more' : 'Läs mer'}
                       </button>
                       <Link to="/boka?cat=gardshuset" className="btn-secondary" style={{ textDecoration: 'none' }}>
-                        {isEn ? 'Book farmhouse / stay' : 'Boka gårdshuset / boende'}
+                        {isEn ? 'Book farmhouse / stay /boka?cat=lokaler&item=gardshuset' : 'Boka gårdshuset / boende'}
                       </Link>
                     </div>
                 </div>
@@ -1091,6 +1092,8 @@ export default function HomePage({ onOpenBooking, events }) {
         
       <DetailModal itemKey={detailModalKey} onClose={() => setDetailModalKey(null)} />
       <Footer onOpenBooking={onOpenBooking} />
+    
+      <FerryDrawer />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLang } from './LanguageContext';
+import FerryDrawer from './FerryDrawer';
 
 const EVENT_PROGRAM = [
   // 19 december 2026 (5 event – visar 3 först + "Visa fler event"-knapp!)
